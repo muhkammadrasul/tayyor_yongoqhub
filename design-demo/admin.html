@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin panel — Yong‘oq Hub</title>
+  <script>(function(){try{var t=localStorage.getItem("yh-theme");if(!t)t="dark";document.documentElement.dataset.theme=t}catch(e){}})()</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script defer src="assets/js/app.js"></script>
+  <script defer src="assets/js/admin.js"></script>
+</head>
+<body class="admin-body">
+
+<div class="admin-layout">
+  <!-- Yon menyu -->
+  <aside class="admin-sidebar" id="adminSidebar">
+    <a href="index.html" class="logo"><span class="logo-mark">Y</span><span class="logo-text">Yong‘oq <b>Hub</b></span></a>
+    <nav class="admin-nav" aria-label="Admin menyu">
+      <div class="admin-nav-label">Umumiy</div>
+      <a href="#dashboard" data-nav="dashboard"><i data-lucide="layout-dashboard"></i>Boshqaruv paneli</a>
+      <div class="admin-nav-label">Kontent</div>
+      <a href="#courses" data-nav="courses"><i data-lucide="layers"></i>Kurslar va darslar <span class="count" id="navCourseCount">3</span></a>
+      <a href="#lesson" data-nav="lesson"><i data-lucide="file-pen-line"></i>Dars muharriri</a>
+      <a href="#exercises" data-nav="exercises"><i data-lucide="list-checks"></i>Mashqlar</a>
+      <div class="admin-nav-label">Talabalar</div>
+      <a href="#students" data-nav="students"><i data-lucide="users"></i>Talabalar <span class="count">248</span></a>
+    </nav>
+    <div class="admin-sidebar-foot admin-nav">
+      <a href="index.html"><i data-lucide="external-link"></i>Saytni ochish</a>
+      <a href="index.html"><i data-lucide="log-out"></i>Chiqish</a>
+    </div>
+  </aside>
+
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <button class="icon-btn menu-toggle" id="adminMenu" aria-label="Menyu"><i data-lucide="menu"></i></button>
+      <h1 id="viewTitle">Boshqaruv paneli</h1>
+      <div class="header-actions">
+        <button class="icon-btn" data-theme-toggle aria-label="Yorug‘ yoki qorong‘i rejim">
+          <i data-lucide="sun" class="icon-sun"></i><i data-lucide="moon" class="icon-moon"></i>
+        </button>
+        <div class="user-chip"><span class="avatar">A</span><span class="name">Administrator</span></div>
+      </div>
+    </header>
+
+    <div class="admin-content">
+      <div class="admin-banner"><i data-lucide="shield-alert"></i>Demo ko‘rinish. Haqiqiy admin panel faqat administrator hisobi bilan, server tomonida tekshirilgan holda ochiladi.</div>
+
+      <!-- ============ BOSHQARUV PANELI ============ -->
+      <section class="admin-view" data-view="dashboard">
+        <div class="view-head">
+          <div><h2>Xush kelibsiz!</h2><p>Platformadagi so‘nggi holat — bir qarashda.</p></div>
+          <div class="segmented" id="rangeSeg"><button class="active">7 kun</button><button>30 kun</button><button>Barchasi</button></div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="sc-top">Talabalar <span class="sc-icon"><i data-lucide="users"></i></span></div><b>248</b><small><span class="trend">+12</span> shu hafta</small></div>
+          <div class="stat-card"><div class="sc-top">Tashriflar <span class="sc-icon"><i data-lucide="eye"></i></span></div><b>6 412</b><small><span class="trend">+18%</span> o‘tgan haftaga nisbatan</small></div>
+          <div class="stat-card"><div class="sc-top">Yakunlangan darslar <span class="sc-icon"><i data-lucide="circle-check"></i></span></div><b>3 915</b><small>barcha talabalar bo‘yicha</small></div>
+          <div class="stat-card"><div class="sc-top">Test aniqligi <span class="sc-icon"><i data-lucide="target"></i></span></div><b>74%</b><small>o‘rtacha natija</small></div>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><div><h3>Tashriflar</h3><small>So‘nggi 14 kun</small></div><span class="badge badge-primary"><i data-lucide="trending-up"></i> O‘sish</span></div>
+            <div class="chart" id="visitChart"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Mashhur darslar</h3><small>Ko‘rishlar soni</small></div>
+            <div class="rank-list" id="popularList"></div>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:20px">
+          <div class="panel-head"><div><h3>Xatolar ko‘p bo‘lgan mashqlar</h3><small>Talabalar eng ko‘p qiynalayotgan topshiriqlar</small></div></div>
+          <div class="table-wrap" style="border:0">
+            <table>
+              <thead><tr><th>Mashq</th><th>Dars</th><th>Turi</th><th>Urinishlar</th><th>Xato darajasi</th></tr></thead>
+              <tbody id="errorTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ KURSLAR ============ -->
+      <section class="admin-view" data-view="courses">
+        <div class="view-head">
+          <div><h2>Kurslar va darslar</h2><p>Tartibni o‘zgartirish uchun <i data-lucide="grip-vertical" style="vertical-align:-2px"></i> belgisidan ushlab suring.</p></div>
+          <button class="btn btn-primary" id="newCourseBtn"><i data-lucide="plus"></i> Yangi kurs</button>
+        </div>
+        <div class="builder-grid">
+          <div>
+            <div class="course-list-admin" id="courseListAdmin"></div>
+          </div>
+          <div class="panel" id="courseDetail"></div>
+        </div>
+      </section>
+
+      <!-- ============ DARS MUHARRIRI ============ -->
+      <section class="admin-view" data-view="lesson">
+        <div class="view-head">
+          <div><h2>Dars muharriri</h2><p id="lessonCtx">C++ dasturlash asoslari · Kirish</p></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <a href="dars.html?id=cpp-2" target="_blank" class="btn btn-secondary"><i data-lucide="eye"></i> Oldindan ko‘rish</a>
+          </div>
+        </div>
+        <div class="editor-grid">
+          <div>
+            <div class="panel">
+              <label class="field"><span>Dars nomi</span><input class="input" id="lTitle" value="Birinchi dastur: Salom, Dunyo!"></label>
+              <label class="field"><span>Qisqacha tavsif</span><input class="input" value="C++ dasturining tuzilishi va birinchi dasturni yozish."></label>
+
+              <div class="field">
+                <span>Video manbasi</span>
+                <div class="segmented" id="mediaSeg">
+                  <button class="active" data-media="youtube"><i data-lucide="youtube"></i> YouTube havola</button>
+                  <button data-media="mp4"><i data-lucide="film"></i> MP4 yuklash</button>
+                </div>
+              </div>
+              <div id="mediaYoutube">
+                <label class="field"><input class="input" id="ytUrl" placeholder="https://www.youtube.com/watch?v=..."><small>Video sahifadan havolani nusxalab qo‘ying.</small></label>
+                <div class="yt-preview" id="ytPreview"><span><i data-lucide="youtube" style="font-size:28px;margin:0 auto 6px;display:block"></i>Havola kiritilgach, video shu yerda ko‘rinadi</span></div>
+              </div>
+              <div id="mediaMp4" class="hidden">
+                <label class="dropzone" id="mp4Drop">
+                  <input type="file" accept="video/mp4" hidden id="mp4Input">
+                  <span class="dz-icon"><i data-lucide="upload"></i></span>
+                  <b>MP4 faylni shu yerga tashlang yoki tanlang</b>
+                  <small>Faqat .mp4 · Maksimal hajm: 500 MB</small>
+                </label>
+                <div class="file-list" id="mp4List"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head"><h3>Nazariya</h3><div class="segmented" id="mdSeg"><button class="active" data-md="write">Yozish</button><button data-md="preview">Ko‘rish</button></div></div>
+              <div id="mdWrite">
+                <div class="md-toolbar">
+                  <button data-md-insert="**" title="Qalin"><i data-lucide="bold"></i></button>
+                  <button data-md-insert="*" title="Kursiv"><i data-lucide="italic"></i></button>
+                  <button data-md-insert="`" title="Kod"><i data-lucide="code"></i></button>
+                  <button data-md-line="### " title="Sarlavha"><i data-lucide="heading"></i></button>
+                  <button data-md-line="- " title="Ro‘yxat"><i data-lucide="list"></i></button>
+                  <span class="spacer"></span>
+                  <small style="color:var(--muted);font-size:12px;align-self:center;padding-right:6px">Markdown</small>
+                </div>
+                <textarea class="textarea mono" id="mdText"></textarea>
+              </div>
+              <div id="mdPreview" class="md-preview prose hidden"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head"><h3>Qo‘shimcha fayllar</h3><small>PDF konspekt, .cpp shablonlar</small></div>
+              <label class="dropzone" id="attDrop">
+                <input type="file" accept=".pdf,.cpp" multiple hidden id="attInput">
+                <span class="dz-icon"><i data-lucide="paperclip"></i></span>
+                <b>Fayllarni shu yerga tashlang yoki tanlang</b>
+                <small>.pdf, .cpp · Har biri 20 MB gacha</small>
+              </label>
+              <div class="file-list" id="attList"></div>
+            </div>
+          </div>
+
+          <aside>
+            <div class="panel">
+              <div class="status-pill" id="statusPill"><span class="dot"></span><div><b>Qoralama</b><small>Talabalarga ko‘rinmaydi</small></div></div>
+              <button class="btn btn-primary btn-block" id="publishBtn"><i data-lucide="send"></i> Nashr qilish</button>
+              <button class="btn btn-secondary btn-block" style="margin-top:10px" id="draftBtn"><i data-lucide="save"></i> Qoralama sifatida saqlash</button>
+            </div>
+            <div class="panel">
+              <label class="field"><span>Kurs</span><select class="select"><option>C++ dasturlash asoslari</option><option>Kompyuter savodxonligi</option><option>Algoritmlar va mantiq</option></select></label>
+              <label class="field" style="margin-bottom:0"><span>Modul</span><select class="select"><option>Kirish</option><option>O‘zgaruvchilar va turlar</option><option>Shartlar va sikllar</option></select></label>
+            </div>
+            <div class="panel">
+              <div class="panel-head" style="margin-bottom:10px"><h3>Mashqlar</h3><a href="#exercises" class="btn btn-ghost btn-sm">Boshqarish <i data-lucide="arrow-right"></i></a></div>
+              <div class="kv" style="margin-top:0">
+                <div><span>ABCD test</span><b>5 ta</b></div>
+                <div><span>Bo‘sh joy</span><b>1 ta</b></div>
+                <div><span>C++ topshiriq</span><b>1 ta</b></div>
+              </div>
+            </div>
+            <button class="btn btn-danger-ghost btn-block" id="deleteLesson"><i data-lucide="trash-2"></i> Darsni o‘chirish</button>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============ MASHQLAR ============ -->
+      <section class="admin-view" data-view="exercises">
+        <div class="view-head">
+          <div><h2>Mashqlar</h2><p>Dars: Birinchi dastur: Salom, Dunyo!</p></div>
+        </div>
+        <div class="grid-2-eq" style="align-items:start">
+          <div class="panel">
+            <div class="panel-head"><h3>Yangi mashq</h3></div>
+            <div class="segmented" id="exSeg" style="margin-bottom:18px">
+              <button class="active" data-ex="quiz"><i data-lucide="list-checks"></i> ABCD test</button>
+              <button data-ex="blank"><i data-lucide="text-cursor-input"></i> Bo‘sh joy</button>
+              <button data-ex="cpp"><i data-lucide="code"></i> C++</button>
+            </div>
+
+            <form id="exQuiz" class="ex-form">
+              <label class="field"><span>Savol</span><textarea class="textarea" style="min-height:80px" id="qText" placeholder="Savol matnini yozing..." required></textarea></label>
+              <span class="field-label" style="display:block;margin-bottom:10px">Javob variantlari <small style="color:var(--muted);font-weight:600">— to‘g‘risini belgilang</small></span>
+              <div class="opt-edit"><span class="letter">A</span><input class="input" placeholder="A variant" required><label class="correct-pick"><input type="radio" name="correct" value="0" checked> To‘g‘ri</label></div>
+              <div class="opt-edit"><span class="letter">B</span><input class="input" placeholder="B variant" required><label class="correct-pick"><input type="radio" name="correct" value="1"> To‘g‘ri</label></div>
+              <div class="opt-edit"><span class="letter">C</span><input class="input" placeholder="C variant" required><label class="correct-pick"><input type="radio" name="correct" value="2"> To‘g‘ri</label></div>
+              <div class="opt-edit"><span class="letter">D</span><input class="input" placeholder="D variant" required><label class="correct-pick"><input type="radio" name="correct" value="3"> To‘g‘ri</label></div>
+              <button class="btn btn-primary" style="margin-top:6px"><i data-lucide="plus"></i> Testni qo‘shish</button>
+            </form>
+
+            <form id="exBlank" class="ex-form hidden">
+              <label class="field"><span>Matn</span><textarea class="textarea" id="bText" required>Har bir buyruq oxirida [[;]] belgisi qo‘yiladi.</textarea></label>
+              <p class="blank-help">To‘g‘ri javobni ikki qavs ichiga yozing: <code>[[cout]]</code>. Talaba javobi katta-kichik harfga qaramay tekshiriladi.</p>
+              <div class="field"><span>Talabaga shunday ko‘rinadi</span><div class="blank-text" id="bPreview" style="padding:12px 14px;border-radius:11px;background:var(--bg);border:1px solid var(--border);font-size:14.5px;line-height:2.4"></div></div>
+              <button class="btn btn-primary"><i data-lucide="plus"></i> Mashqni qo‘shish</button>
+            </form>
+
+            <form id="exCpp" class="ex-form hidden">
+              <label class="field"><span>Topshiriq matni</span><textarea class="textarea" style="min-height:80px" id="cPrompt" required placeholder="Masalan: ikki sonning yig‘indisini chiqaring."></textarea></label>
+              <label class="field"><span>Boshlang‘ich kod</span><textarea class="textarea mono" style="min-height:170px" id="cStarter"></textarea></label>
+              <label class="field"><span>Kutilgan natija (standart chiqish)</span><textarea class="textarea mono" style="min-height:70px" id="cExpected" required placeholder="Salom, Dunyo!"></textarea><small>Talaba kodi natijasi shu matn bilan solishtiriladi.</small></label>
+              <button class="btn btn-primary"><i data-lucide="plus"></i> Topshiriqni qo‘shish</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div><h3>Darsdagi mashqlar</h3><small>Ushlab surib tartibni o‘zgartiring</small></div><span class="badge" id="exCount">0</span></div>
+            <div class="ex-list" id="exList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TALABALAR ============ -->
+      <section class="admin-view" data-view="students">
+        <div class="view-head">
+          <div><h2>Talabalar</h2><p>Ro‘yxatdan o‘tgan foydalanuvchilar va ularning faolligi.</p></div>
+          <label class="search"><i data-lucide="search"></i><input id="studentSearch" type="search" placeholder="Ism yoki email bo‘yicha qidirish"></label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Talaba</th><th>Ro‘yxatdan o‘tgan</th><th>Kirish usuli</th><th>Darslar</th><th>Progress</th><th>Oxirgi faollik</th><th></th></tr></thead>
+            <tbody id="studentRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- Talaba tafsiloti -->
+<div class="drawer-backdrop" id="drawerBg"></div>
+<aside class="drawer" id="drawer" aria-label="Talaba ma’lumotlari"></aside>
+
+<!-- Yangi kurs -->
+<div class="modal-backdrop" id="courseModal" role="dialog" aria-modal="true">
+  <div class="modal modal-wide">
+    <button class="modal-close" data-close-course aria-label="Yopish"><i data-lucide="x"></i></button>
+    <h2 id="courseModalTitle">Yangi kurs</h2>
+    <p class="modal-sub" style="margin-bottom:20px">Kurs avval qoralama sifatida saqlanadi. Tayyor bo‘lgach nashr qilasiz.</p>
+    <form id="courseForm">
+      <label class="field"><span>Kurs nomi</span><input class="input" id="ncTitle" required placeholder="Masalan: Python asoslari"></label>
+      <label class="field"><span>Havola (slug)</span><input class="input" id="ncSlug" placeholder="python-asoslari"><small>yongoqhub.uz/kurs/<b id="slugPreview">...</b></small></label>
+      <label class="field"><span>Tavsif</span><textarea class="textarea" id="ncDesc" placeholder="Kurs haqida qisqacha..."></textarea></label>
+      <label class="field"><span>Yo‘nalish (kategoriya)</span><select class="select" id="ncCat"></select><small>Bosh sahifadagi «Mashhur yo‘nalishlar»da shu nom bilan chiqadi.</small></label>
+      <div class="form-row">
+        <label class="field"><span>Daraja</span><select class="select" id="ncLevel"><option>Boshlang‘ich</option><option>O‘rta</option><option>Yuqori</option></select></label>
+        <label class="field"><span>Holati</span><select class="select" id="ncStatus"><option value="draft">Qoralama</option><option value="published">Nashr qilingan</option></select></label>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px">
+        <button type="button" class="btn btn-ghost" data-close-course>Bekor qilish</button>
+        <button class="btn btn-primary"><i data-lucide="save"></i> Saqlash</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+</body>
+</html>

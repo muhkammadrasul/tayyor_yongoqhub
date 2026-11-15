@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dars — Yong‘oq Hub</title>
+  <script>(function(){try{var t=localStorage.getItem("yh-theme");if(!t)t="dark";document.documentElement.dataset.theme=t}catch(e){}})()</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script defer src="assets/js/app.js"></script>
+  <script defer src="assets/js/lesson.js"></script>
+</head>
+<body>
+
+<div id="siteHeader" data-sidebar></div>
+
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lessonSidebar" aria-label="Kurs dasturi"></aside>
+
+  <main class="lesson-main">
+    <div class="lesson-inner">
+      <nav class="breadcrumb" id="breadcrumb" aria-label="Yo‘l"></nav>
+      <div class="lesson-title-row">
+        <h1 id="lessonTitle">Dars</h1>
+        <span class="badge" id="lessonStatus"><i data-lucide="clock"></i> Jarayonda</span>
+      </div>
+
+      <!-- Video -->
+      <div class="video-frame" id="videoFrame" role="button" tabindex="0" aria-label="Videoni ijro etish">
+        <div class="play-btn"><i data-lucide="play"></i></div>
+        <div class="video-caption"><span class="badge" id="videoType">YouTube</span> Namuna video · <span id="videoDur"></span></div>
+      </div>
+
+      <!-- Nazariya -->
+      <section class="block">
+        <div class="block-head">
+          <span class="bh-icon"><i data-lucide="book-open"></i></span>
+          <div><h2>Nazariya</h2><small>Darsning qisqacha mazmuni</small></div>
+        </div>
+        <div class="prose" id="theory"></div>
+      </section>
+
+      <!-- Materiallar -->
+      <section class="block">
+        <div class="block-head">
+          <span class="bh-icon"><i data-lucide="paperclip"></i></span>
+          <div><h2>Qo‘shimcha materiallar</h2><small>Yuklab olish uchun fayllar</small></div>
+        </div>
+        <div class="attachments">
+          <a class="attachment" href="#" data-demo-download>
+            <span class="a-icon a-pdf"><i data-lucide="file-text"></i></span>
+            <div><b>Dars konspekti.pdf</b><small>PDF · 1,2 MB</small></div>
+            <i data-lucide="download"></i>
+          </a>
+          <a class="attachment" href="#" data-demo-download>
+            <span class="a-icon a-cpp"><i data-lucide="file-code"></i></span>
+            <div><b>salom_dunyo.cpp</b><small>C++ shablon · 1 KB</small></div>
+            <i data-lucide="download"></i>
+          </a>
+        </div>
+      </section>
+
+      <!-- Test -->
+      <section class="block" id="quizBlock">
+        <div class="block-head">
+          <span class="bh-icon"><i data-lucide="list-checks"></i></span>
+          <div><h2>Test</h2><small>Har bir savolga bitta javob tanlang</small></div>
+          <span class="badge" id="quizCount"></span>
+        </div>
+        <div id="quiz"></div>
+        <div class="block-foot">
+          <span class="result-text" id="quizResult">Javoblar «Tekshirish» bosilgandan keyin ko‘rsatiladi.</span>
+          <button class="btn btn-primary" id="quizCheck"><i data-lucide="check-check"></i> Tekshirish</button>
+        </div>
+      </section>
+
+      <!-- Bo‘sh joy -->
+      <section class="block" id="blankBlock">
+        <div class="block-head">
+          <span class="bh-icon"><i data-lucide="text-cursor-input"></i></span>
+          <div><h2>Bo‘sh joylarni to‘ldiring</h2><small>Katta-kichik harf farqi yo‘q</small></div>
+        </div>
+        <div class="blank-text" id="blankText"></div>
+        <p class="hint"><i data-lucide="lightbulb"></i> Masalan: «Cout», «cout» va «COUT» bir xil qabul qilinadi.</p>
+        <div class="block-foot">
+          <span class="result-text" id="blankResult"></span>
+          <button class="btn btn-primary" id="blankCheck"><i data-lucide="check-check"></i> Tekshirish</button>
+        </div>
+      </section>
+
+      <!-- C++ -->
+      <section class="block" id="cppBlock">
+        <div class="block-head">
+          <span class="bh-icon"><i data-lucide="code"></i></span>
+          <div><h2>C++ amaliy topshiriq</h2><small>Kodni yozing va ishga tushiring</small></div>
+        </div>
+        <div class="task-box"><b>Topshiriq:</b> ekranga <code>Salom, Dunyo!</code> matnini chiqaradigan dastur yozing.</div>
+        <div class="editor">
+          <div class="editor-bar"><span class="dots"><i></i><i></i><i></i></span> main.cpp <span class="lang">C++20 · GCC</span></div>
+          <div class="editor-body">
+            <div class="gutter" id="gutter" aria-hidden="true"></div>
+            <div class="code-area">
+              <pre id="codeHl" aria-hidden="true"></pre>
+              <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="C++ kod muharriri"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="editor-actions">
+          <button class="btn btn-success" id="runBtn"><i data-lucide="play"></i> Ishga tushirish</button>
+          <button class="btn btn-ghost" id="resetBtn"><i data-lucide="rotate-ccw"></i> Asl holatga qaytarish</button>
+          <span class="spacer"></span>
+          <button class="btn btn-secondary hidden" id="aiBtn"><i data-lucide="bot"></i> AI tushuntirsin</button>
+        </div>
+        <div class="console hidden" id="console">
+          <div class="console-head" id="consoleHead"><i data-lucide="terminal"></i> Natija</div>
+          <div class="console-body" id="consoleBody"></div>
+        </div>
+        <div class="ai-box hidden" id="aiBox"></div>
+      </section>
+
+      <!-- Yakun -->
+      <section class="completion" id="completion">
+        <div class="block-head" style="margin-bottom:0">
+          <span class="bh-icon" id="compIcon"><i data-lucide="flag"></i></span>
+          <div><h2 id="compTitle">Darsni yakunlash</h2><small id="compSub">Barcha qadamlarni bajaring — dars «Dars ko‘rildi» deb belgilanadi.</small></div>
+        </div>
+        <div class="check-list" id="checkList"></div>
+        <div class="progress"><span id="compBar" style="width:0%"></span></div>
+      </section>
+
+      <div class="lesson-nav">
+        <a class="btn btn-secondary" id="prevBtn"><i data-lucide="arrow-left"></i><span>Oldingi dars</span></a>
+        <a class="btn btn-primary" id="nextBtn"><span>Keyingi dars</span><i data-lucide="arrow-right"></i></a>
+      </div>
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

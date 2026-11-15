@@ -1,0 +1,135 @@
+import { cacheLife, cacheTag } from "next/cache";
+import { CATALOG_TAG } from "@/lib/catalog";
+import { publicStorageUrl } from "@/lib/storage";
+import { createPublicClient } from "@/lib/supabase/public";
+
+export type LessonLite = { id: string; title: string; mediaType: "youtube" | "mp4" };
+export type ModuleLite = { id: string; title: string; lessons: LessonLite[] };
+
+export type CourseDetail = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  level: string;
+  coverUrl: string | null;
+  categoryTitle: string | null;
+  categorySlug: string | null;
+  modules: ModuleLite[];
+};
+
+export type LessonDetail = {
+  id: string;
+  title: string;
+  description: string | null;
+  mediaType: "youtube" | "mp4";
+  youtubeUrl: string | null;
+  videoUrl: string | null;
+  theory: string | null;
+  moduleTitle: string;
+};
+
+type CourseRow = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  level: string;
+  cover_path: string | null;
+  categories: { title: string; slug: string } | { title: string; slug: string }[] | null;
+  modules:
+    | {
+        id: string;
+        title: string;
+        order_index: number;
+        lessons: { id: string; title: string; media_type: "youtube" | "mp4"; order_index: number }[] | null;
+      }[]
+    | null;
+};
+
+/**
+ * Kurs va uning dasturi (faqat NASHR QILINGAN qismlar: RLS mehmonga qoralamani ko'rsatmaydi).
+ * Admin kontentni o'zgartirganda kesh `catalog` belgisi bilan yangilanadi.
+ */
+export async function getCourse(slug: string): Promise<CourseDetail | null> {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("minutes");
+
+  const { data } = await createPublicClient()
+    .from("courses")
+    .select(
+      "id,slug,title,description,level,cover_path,categories(title,slug),modules(id,title,order_index,lessons(id,title,media_type,order_index))",
+    )
+    .eq("slug", slug)
+    .maybeSingle();
+  if (!data) return null;
+
+  const c = data as unknown as CourseRow;
+  const cat = Array.isArray(c.categories) ? c.categories[0] : c.categories;
+  const modules = [...(c.modules ?? [])]
+    .sort((a, b) => a.order_index - b.order_index)
+    .map((m) => ({
+      id: m.id,
+      title: m.title,
+      lessons: [...(m.lessons ?? [])]
+        .sort((a, b) => a.order_index - b.order_index)
+        .map((l) => ({ id: l.id, title: l.title, mediaType: l.media_type })),
+    }));
+
+  return {
+    id: c.id,
+    slug: c.slug,
+    title: c.title,
+    description: c.description,
+    level: c.level,
+    coverUrl: publicStorageUrl("course-covers", c.cover_path),
+    categoryTitle: cat?.title ?? null,
+    categorySlug: cat?.slug ?? null,
+    modules,
+  };
+}
+
+type LessonRow = {
+  id: string;
+  title: string;
+  description: string | null;
+  media_type: "youtube" | "mp4";
+  youtube_url: string | null;
+  video_path: string | null;
+  theory_content: string | null;
+  modules: { title: string; courses: { slug: string } | { slug: string }[] } | { title: string; courses: { slug: string } | { slug: string }[] }[];
+};
+
+/** Bitta dars. Dars shu kursga tegishli va nashr qilingan bo'lsagina qaytadi. */
+export async function getLesson(courseSlug: string, lessonId: string): Promise<LessonDetail | null> {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("minutes");
+
+  const { data } = await createPublicClient()
+    .from("lessons")
+    .select("id,title,description,media_type,youtube_url,video_path,theory_content,modules!inner(title,courses!inner(slug))")
+    .eq("id", lessonId)
+    .eq("modules.courses.slug", courseSlug)
+    .maybeSingle();
+  if (!data) return null;
+
+  const l = data as unknown as LessonRow;
+  const mod = Array.isArray(l.modules) ? l.modules[0] : l.modules;
+  return {
+    id: l.id,
+    title: l.title,
+    description: l.description,
+    mediaType: l.media_type,
+    youtubeUrl: l.youtube_url,
+    videoUrl: publicStorageUrl("lesson-videos", l.video_path),
+    theory: l.theory_content,
+    moduleTitle: mod?.title ?? "",
+  };
+}
+
+/** Kurs darslarini bitta tekis ro'yxatga yig'adi (oldingi/keyingi dars uchun) */
+export function flattenLessons(course: CourseDetail) {
+  return course.modules.flatMap((m) => m.lessons.map((l) => ({ ...l, moduleTitle: m.title })));
+}

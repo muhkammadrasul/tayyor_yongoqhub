@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yong‘oq Hub — bepul IT ta’lim platformasi</title>
+  <meta name="description" content="Yong‘oq Hub — zamonaviy IT kasblari va dasturlashni qiziqarli, sodda va interaktiv usulda o‘rganish uchun bepul platforma.">
+  <script>(function(){try{var t=localStorage.getItem("yh-theme");if(!t)t="dark";document.documentElement.dataset.theme=t}catch(e){}})()</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script defer src="assets/js/app.js"></script>
+  <script defer src="assets/js/home.js"></script>
+</head>
+<body>
+
+<div id="siteHeader"></div>
+
+<main>
+  <!-- HERO -->
+  <section class="hero2">
+    <div class="container hero2-grid">
+      <div style="position:relative">
+        <span class="dots-l" aria-hidden="true"></span>
+        <span class="eyebrow"><i data-lucide="zap"></i> Bepul · O‘zbek tilida · Interaktiv</span>
+        <h1>Zamonaviy texnologiyalar bilan <span class="squiggle">kelajakni</span> quramiz</h1>
+        <p class="hero2-sub">Yong‘oq Hub — har bir insonga zamonaviy IT kasblari va dasturlash ilmlarini qiziqarli, sodda va interaktiv usulda masofadan yetkazish uchun yaratilgan erkin maydon.</p>
+        <div class="hero2-actions">
+          <a href="#kurslar" class="btn btn-primary btn-lg">Kurslarni ko‘rish <i data-lucide="arrow-right"></i></a>
+          <button class="btn btn-outline btn-lg" data-open-auth="signup">Bepul ro‘yxatdan o‘tish</button>
+        </div>
+        <p class="hero2-note"><b>Ta’limni boshlang,</b> yorqin kelajak uchun — ro‘yxatdan o‘tmasdan ham ko‘rishingiz mumkin</p>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-circle"></div>
+        <div class="art-stripes"></div>
+        <span class="deco-square"></span>
+        <svg class="deco-zig" viewBox="0 0 92 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12l8-8 8 14 8-14 8 14 8-14 8 14 8-14 8 14 8-6"/><path d="M2 20l8-8 8 8 8-8 8 8 8-8 8 8 8-8 8 8 8-6" opacity=".55"/></svg>
+        <span class="deco-dots"></span>
+        <div class="art-photo">
+          <img src="https://images.unsplash.com/photo-1513258496099-48168024aec0?auto=format&fit=crop&w=900&q=78" alt="" onerror="this.remove()">
+        </div>
+        <div class="stat-float">
+          <div class="avs"><span class="a1">A</span><span class="a2">D</span><span class="a3">M</span><span class="a4">J</span><span class="plus">+</span></div>
+          <b><span id="studentCount">248</span>+</b>
+          <small>Ro‘yxatdan o‘tgan talabalar</small>
+        </div>
+        <div class="chip-run"><span class="ci"><i data-lucide="terminal"></i></span><div>Kod muvaffaqiyatli bajarildi<small>Natija: Salom, Dunyo!</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KATEGORIYALAR -->
+  <section class="section" id="yonalishlar" style="padding-top:36px">
+    <div class="container">
+      <div class="sec-head center"><h2 class="sec-title">Mashhur <span class="squiggle">yo‘nalishlar</span></h2></div>
+      <div class="cats" id="cats"></div>
+    </div>
+  </section>
+
+  <!-- 2 TA KARTA -->
+  <section class="section" style="padding-top:0">
+    <div class="container promos">
+      <article class="promo">
+        <span class="promo-orbit"></span>
+        <span class="promo-badge"><i data-lucide="circle-play"></i></span>
+        <div class="promo-copy">
+          <small>Ro‘yxatdan o‘tmasdan ham</small>
+          <h3>Video darslar va nazariya</h3>
+          <p>Har bir mavzu bo‘yicha qisqa, tushunarli video va yozma nazariya — istalgan vaqtda qayta ko‘rish mumkin.</p>
+          <a href="#kurslar" class="btn btn-primary">Kurslarni ko‘rish</a>
+        </div>
+        <div class="promo-mock">
+          <div class="mock-video"><span class="pl"><i data-lucide="play"></i></span></div>
+          <div class="mock-line"></div><div class="mock-line s"></div>
+        </div>
+      </article>
+      <article class="promo p2">
+        <span class="promo-orbit"></span>
+        <span class="promo-badge"><i data-lucide="code-xml"></i></span>
+        <div class="promo-copy">
+          <small>Bilimingizni sinab ko‘ring</small>
+          <h3>Amaliy mashqlar</h3>
+          <p>Test, bo‘sh joyni to‘ldirish va brauzerning o‘zida C++ kod yozish. Xatolar o‘zbek tilida tushuntiriladi.</p>
+          <a href="dars.html?id=cpp-2" class="btn btn-primary">Mashq yechib ko‘rish</a>
+        </div>
+        <div class="promo-mock m2">
+          <div class="mock-code"><span class="k">int</span> <span class="t">main</span>() {<br>&nbsp;&nbsp;cout &lt;&lt; <span class="s">"Salom!"</span>;<br>&nbsp;&nbsp;<span class="k">return</span> 0;<br>}</div>
+          <div class="mock-run"><i data-lucide="circle-check" style="width:14px;height:14px"></i> Natija to‘g‘ri</div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- MASHHUR KURSLAR -->
+  <section class="section" id="kurslar" style="padding-top:20px">
+    <div class="container">
+      <div class="sec-row">
+        <div class="sec-head">
+          <h2 class="sec-title">Mashhur <span class="squiggle">kurslar</span></h2>
+          <div id="filterTag"></div>
+        </div>
+        <button class="btn btn-outline" id="allCourses">Barcha kurslar</button>
+      </div>
+      <div class="courses" id="courseGrid"></div>
+      <div class="empty hidden" id="courseEmpty">
+        <div class="empty-icon"><i data-lucide="search-x"></i></div>
+        <h3>Bu yo‘nalishda hozircha kurs yo‘q</h3>
+        <p>Yangi kurslar administrator tomonidan qo‘shilganda shu yerda ko‘rinadi.</p>
+      </div>
+      <div class="demo-note" style="margin:28px 0 0"><i data-lucide="info"></i><span>Demo ko‘rinish: kurslar namuna sifatida qo‘yilgan. Haqiqiy kurslarni administrator admin panel orqali qo‘shadi.</span></div>
+    </div>
+  </section>
+
+  <!-- BIZ HAQIMIZDA -->
+  <section class="section section-alt" id="biz-haqimizda">
+    <div class="container about-grid">
+      <div class="about-text">
+        <span class="eyebrow"><i data-lucide="heart-handshake"></i> Biz haqimizda</span>
+        <h2 class="sec-title" style="margin:18px 0 20px">Bilim hamma uchun <span class="squiggle">ochiq</span> bo‘lishi kerak</h2>
+        <p>Yong‘oq Hub — O‘zbekiston bo‘ylab kompyuter muhandisligi va dasturlashni o‘rganmoqchi bo‘lgan har bir inson uchun yaratilgan bepul ta’lim platformasi.</p>
+        <p>Har bir dars video, qisqa nazariya va amaliy mashqlardan iborat. Siz o‘rganganingizni darhol sinab ko‘rasiz, xatolaringizni esa tushunarli o‘zbek tilida tahlil qilib olasiz.</p>
+        <div class="mission">
+          <small>Bizning maqsadimiz</small>
+          <p>Har bir insonga zamonaviy IT kasblari va dasturlash ilmlarini qiziqarli, sodda va interaktiv usulda masofadan yetkazish.</p>
+        </div>
+      </div>
+      <div class="values">
+        <div class="value-card"><div class="value-icon"><i data-lucide="gift"></i></div><h3>To‘liq bepul</h3><p>Hech qanday to‘lov yoki yashirin obuna yo‘q.</p></div>
+        <div class="value-card"><div class="value-icon"><i data-lucide="languages"></i></div><h3>Ona tilida</h3><p>Darslar, xabarlar va xato izohlari o‘zbek tilida.</p></div>
+        <div class="value-card"><div class="value-icon"><i data-lucide="mouse-pointer-click"></i></div><h3>Amaliyotga yo‘naltirilgan</h3><p>Har bir darsdan keyin test va kod mashqlari.</p></div>
+        <div class="value-card"><div class="value-icon"><i data-lucide="map-pin"></i></div><h3>Istalgan joydan</h3><p>Telefon, planshet yoki kompyuterdan o‘rganing.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QANDAY ISHLAYDI -->
+  <section class="section" id="qanday-ishlaydi">
+    <div class="container">
+      <div class="sec-head center">
+        <h2 class="sec-title">O‘rganish to‘rt oddiy <span class="squiggle">qadamda</span></h2>
+        <p class="sec-sub">Murakkab jarayonlar yo‘q — kursni tanlang va bugunoq boshlang.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><h3>Kursni tanlang</h3><p>Katalogdan qiziqishingizga mos yo‘nalishni toping. Ko‘rish uchun ro‘yxatdan o‘tish shart emas.</p></div>
+        <div class="step"><div class="step-num">2</div><h3>Video va nazariya</h3><p>Video darsni tomosha qiling, qisqa nazariyani o‘qing va qo‘shimcha fayllarni yuklab oling.</p></div>
+        <div class="step"><div class="step-num">3</div><h3>Mashqlarni yeching</h3><p>Test, bo‘sh joyni to‘ldirish va brauzerning o‘zida C++ kod yozish mashqlari.</p></div>
+        <div class="step"><div class="step-num">4</div><h3>Natijani kuzating</h3><p>Progressingiz hisobingizda saqlanadi — istalgan qurilmadan davom ettiring.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AFZALLIKLAR -->
+  <section class="section section-alt" id="afzalliklar">
+    <div class="container">
+      <div class="sec-head center">
+        <h2 class="sec-title">Platforma <span class="squiggle">afzalliklari</span></h2>
+        <p class="sec-sub">O‘rganish uchun kerak bo‘lgan hamma narsa bir joyda.</p>
+      </div>
+      <div class="features">
+        <div class="feature"><div class="value-icon"><i data-lucide="circle-play"></i></div><h3>Video darslar</h3><p>Har bir mavzu bo‘yicha qisqa va tushunarli video darslar — istalgan vaqtda qayta ko‘ring.</p></div>
+        <div class="feature"><div class="value-icon"><i data-lucide="list-checks"></i></div><h3>Darhol tekshiruv</h3><p>Test javoblari bir bosishda tekshiriladi: to‘g‘ri javoblar yashil, xatolar qizil rangda ko‘rinadi.</p></div>
+        <div class="feature"><div class="value-icon"><i data-lucide="code-xml"></i></div><h3>Brauzerda C++</h3><p>Hech narsa o‘rnatmasdan kod yozing va ishga tushiring. Natija darhol ekranda.</p></div>
+        <div class="feature"><div class="value-icon"><i data-lucide="bot"></i></div><h3>AI yordamchi</h3><p>Kompilyator xatolarini sun’iy intellekt sodda o‘zbek tilida tushuntiradi va yo‘l ko‘rsatadi.</p></div>
+        <div class="feature"><div class="value-icon"><i data-lucide="chart-no-axes-column-increasing"></i></div><h3>Shaxsiy statistika</h3><p>Yakunlangan darslar, test aniqligi va mashqlar tarixi profilingizda.</p></div>
+        <div class="feature"><div class="value-icon"><i data-lucide="smartphone"></i></div><h3>Har qanday qurilmada</h3><p>Sayt telefon, planshet va kompyuter ekraniga to‘liq moslashadi.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="savollar">
+    <div class="container">
+      <div class="sec-head center">
+        <h2 class="sec-title">Ko‘p beriladigan <span class="squiggle">savollar</span></h2>
+      </div>
+      <div class="faq">
+        <details open><summary>Platformadan foydalanish haqiqatan ham bepulmi? <i data-lucide="chevron-down"></i></summary><p>Ha. Barcha kurslar, video darslar va mashqlar to‘liq bepul. Hech qanday to‘lov yoki obuna talab qilinmaydi.</p></details>
+        <details><summary>Darslarni ko‘rish uchun ro‘yxatdan o‘tishim kerakmi? <i data-lucide="chevron-down"></i></summary><p>Yo‘q. Kurslar, nazariya va videolarni mehmon sifatida ko‘rishingiz mumkin. Mashqlarni yechish, C++ kodini ishga tushirish va progressni saqlash uchun hisobga kirish kerak.</p></details>
+        <details><summary>Kompyuterimga biror dastur o‘rnatishim kerakmi? <i data-lucide="chevron-down"></i></summary><p>Shart emas. C++ kodlari platformaning o‘zida yoziladi va server tomonida ishga tushiriladi. Faqat brauzer va internet kifoya.</p></details>
+        <details><summary>Kodimda xato bo‘lsa, nima qilaman? <i data-lucide="chevron-down"></i></summary><p>Kompilyator xatosi qaysi qatorda ekanini o‘zbek tilida ko‘rsatadi. Qo‘shimcha ravishda AI yordamchi xatoning sababini va uni qanday tuzatishni tushuntirib beradi.</p></details>
+        <details><summary>Google hisobi orqali kirsam bo‘ladimi? <i data-lucide="chevron-down"></i></summary><p>Ha. Google orqali yoki email va parol bilan kirishingiz mumkin. Bir xil email bilan kirsangiz, ikkalasi bitta hisobga bog‘lanadi.</p></details>
+        <details><summary>Telefonda o‘qish qulaymi? <i data-lucide="chevron-down"></i></summary><p>Ha. Platforma telefon, planshet va kompyuterga moslashgan. Progressingiz barcha qurilmalarda bir xil saqlanadi.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ALOQA -->
+  <section class="section" id="aloqa" style="padding-top:20px">
+    <div class="container">
+      <div class="contact-card">
+        <div>
+          <h2>Savolingiz bormi? Biz bilan bog‘laning</h2>
+          <p>Platforma, kurslar yoki hamkorlik bo‘yicha savollaringiz bo‘lsa, rasmiy raqam orqali murojaat qiling.</p>
+          <div class="hero2-actions" style="margin-top:24px">
+            <button class="btn btn-primary btn-lg" data-open-auth="signup">Bepul boshlash <i data-lucide="arrow-right"></i></button>
+          </div>
+        </div>
+        <div class="contact-list">
+          <a class="contact-item" href="tel:+998505004425">
+            <span class="ci-icon"><i data-lucide="phone"></i></span>
+            <div><small>Rasmiy aloqa</small><b>+998 50 500 44 25</b></div>
+          </a>
+          <div class="contact-item">
+            <span class="ci-icon"><i data-lucide="pen-line"></i></span>
+            <div><small>Muallif</small><b>Botiroff</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="siteFooter"></div>
+
+</body>
+</html>

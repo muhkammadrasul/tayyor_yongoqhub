@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kurs — Yong‘oq Hub</title>
+  <script>(function(){try{var t=localStorage.getItem("yh-theme");if(!t)t="dark";document.documentElement.dataset.theme=t}catch(e){}})()</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script defer src="assets/js/app.js"></script>
+  <script defer src="assets/js/course.js"></script>
+</head>
+<body>
+
+<div id="siteHeader"></div>
+
+<main>
+  <section class="course-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Yo‘l">
+        <a href="index.html">Bosh sahifa</a><i data-lucide="chevron-right"></i>
+        <a href="index.html#kurslar">Kurslar</a><i data-lucide="chevron-right"></i>
+        <span id="bcTitle">Kurs</span>
+      </nav>
+      <div class="course-hero-grid">
+        <div>
+          <span class="badge badge-primary" id="cLevel">Boshlang‘ich</span>
+          <h1 id="cTitle" style="margin-top:14px">Kurs nomi</h1>
+          <p class="lead" id="cDesc"></p>
+          <div class="course-stats">
+            <span><i data-lucide="layers"></i><b id="cModules">0</b>&nbsp;ta modul</span>
+            <span><i data-lucide="circle-play"></i><b id="cLessons">0</b>&nbsp;ta dars</span>
+            <span><i data-lucide="languages"></i>O‘zbek tilida</span>
+            <span><i data-lucide="gift"></i>Bepul</span>
+          </div>
+        </div>
+        <aside class="side-card">
+          <div class="course-cover" id="cCover"><span class="cover-icon"><i data-lucide="code" id="cIcon"></i></span></div>
+          <div id="progressBox"></div>
+          <a href="#" class="btn btn-primary btn-block btn-lg" id="startBtn">Darsni boshlash <i data-lucide="arrow-right"></i></a>
+          <ul>
+            <li><i data-lucide="circle-check"></i>Video darslar va nazariya</li>
+            <li><i data-lucide="circle-check"></i>Test va bo‘sh joy mashqlari</li>
+            <li><i data-lucide="circle-check"></i>Brauzerda C++ amaliyoti</li>
+            <li><i data-lucide="circle-check"></i>PDF va kod fayllari</li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="curriculum">
+    <div class="container">
+      <div class="curriculum-wrap">
+        <div class="section-head" style="margin-bottom:24px">
+          <h2 style="font-size:26px;margin:0 0 6px">Kurs dasturi</h2>
+          <p>Darsni ochish uchun ustiga bosing. Ko‘rilgan darslar yashil belgi bilan ajratiladi.</p>
+        </div>
+        <div id="modules"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="siteFooter"></div>
+
+</body>
+</html>

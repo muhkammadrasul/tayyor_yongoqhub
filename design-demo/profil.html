@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mening profilim — Yong‘oq Hub</title>
+  <script>(function(){try{var t=localStorage.getItem("yh-theme");if(!t)t="dark";document.documentElement.dataset.theme=t}catch(e){}})()</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script defer src="assets/js/app.js"></script>
+  <script defer src="assets/js/profile.js"></script>
+</head>
+<body>
+
+<div id="siteHeader"></div>
+
+<main id="profileRoot"></main>
+
+<!-- Profilni tahrirlash -->
+<div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="modal modal-wide">
+    <button class="modal-close" data-close-edit aria-label="Yopish"><i data-lucide="x"></i></button>
+    <h2 id="editTitle">Profilni tahrirlash</h2>
+    <p class="modal-sub" style="margin-bottom:20px">Bu ma’lumotlar profilingizda ko‘rinadi.</p>
+    <form id="editForm">
+      <div class="form-row">
+        <label class="field"><span>Ism</span><input class="input" id="eFirst" required></label>
+        <label class="field"><span>Familiya</span><input class="input" id="eLast"></label>
+      </div>
+      <label class="field"><span>Avatar havolasi (URL)</span><input class="input" id="eAvatar" placeholder="https://..."><small>Bo‘sh qoldirsangiz, ismingiz bosh harflari ko‘rsatiladi.</small></label>
+      <label class="field"><span>Qiziqishlar va maqsadlar</span><textarea class="textarea" id="eInterests" placeholder="Masalan: C++, algoritmlar. Maqsadim — dasturchi bo‘lish."></textarea><small>Qiziqishlarni vergul bilan ajrating.</small></label>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+        <button type="button" class="btn btn-ghost" data-close-edit>Bekor qilish</button>
+        <button class="btn btn-primary"><i data-lucide="save"></i> Saqlash</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Ochiq profil ko‘rinishi -->
+<div class="modal-backdrop" id="publicModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <button class="modal-close" data-close-public aria-label="Yopish"><i data-lucide="x"></i></button>
+    <div id="publicBody"></div>
+  </div>
+</div>
+
+<div id="siteFooter"></div>
+
+</body>
+</html>
