@@ -16,6 +16,20 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Xavfsizlik sarlavhalari (barcha sahifalar uchun)
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" }, // fayl turini "taxmin qilish"ni o'chiradi
+          { key: "X-Frame-Options", value: "DENY" }, // boshqa saytlar sahifamizni ramka ichiga joylay olmaydi (clickjacking)
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }, // YouTube ham shunda ishlaydi
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" }, // kerak bo'lmagan qurilma ruxsatlari yopiq
+        ],
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       // Dizayn namunasi uchun bepul stok suratlar (Unsplash)
