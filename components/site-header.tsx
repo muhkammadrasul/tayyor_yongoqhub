@@ -34,7 +34,7 @@ export function SiteHeader({ categories, courses }: Props) {
 
   return (
     <header className="sticky top-0 z-40 h-[76px] border-b border-line bg-bg/90 backdrop-blur-lg">
-      <div className="mx-auto flex h-full w-[min(1200px,100%-40px)] items-center gap-3 lg:gap-5">
+      <div className="mx-auto flex h-full w-[min(1200px,100%-32px)] items-center gap-2 sm:w-[min(1200px,100%-40px)] sm:gap-3 lg:gap-5">
         <Logo />
 
         <nav
@@ -43,6 +43,16 @@ export function SiteHeader({ categories, courses }: Props) {
             menuOpen ? "flex" : "hidden"
           } absolute inset-x-0 top-[76px] max-h-[calc(100vh-76px)] flex-col overflow-y-auto border-b border-line bg-surface p-3 pb-4 shadow-pop lg:static lg:mx-auto lg:flex lg:max-h-none lg:flex-row lg:items-center lg:gap-0.5 lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
         >
+          <button
+            type="button"
+            className={`${navBtn} min-[400px]:hidden`}
+            onClick={() => {
+              closeMenu();
+              setSearchOpen(true);
+            }}
+          >
+            <span className="inline-flex items-center gap-2"><Search className="size-4" /> Kurslarni qidirish</span>
+          </button>
           <Link href="/" onClick={closeMenu} className={navBtn}>
             Bosh sahifa
           </Link>
@@ -92,8 +102,9 @@ export function SiteHeader({ categories, courses }: Props) {
           </Link>
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          <button type="button" className={iconBtn} onClick={() => setSearchOpen(true)} aria-label="Kurslarni qidirish">
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2 lg:ml-0">
+          {/* Juda tor telefonlarda (400 px dan kichik) qidiruv tugmasi menyu ichiga ko'chadi */}
+          <button type="button" className={`${iconBtn} max-[399px]:hidden`} onClick={() => setSearchOpen(true)} aria-label="Kurslarni qidirish">
             <Search className="size-[18px]" />
           </button>
           <ThemeToggle />

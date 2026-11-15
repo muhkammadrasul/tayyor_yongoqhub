@@ -86,13 +86,14 @@ export default async function StatisticsPage() {
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
+        {/* min-w-0: uzun dars nomi kartani ekrandan kengaytirib yubormasligi uchun */}
+        <Card className="min-w-0">
           <h2 className="mb-1 text-lg font-bold">Mashhur darslar</h2>
           <p className="mb-4 text-sm text-muted">Nechta talaba boshlagan va tugatgan.</p>
           {popular.length === 0 || popular.every((p) => Number(p.started) === 0) ? (
             <p className="py-6 text-center text-sm text-muted">Hali hech kim dars boshlamagan.</p>
           ) : (
-            <ol className="grid gap-2.5">
+            <ol className="grid grid-cols-1 gap-2.5">
               {popular.filter((p) => Number(p.started) > 0).map((p) => (
                 <li key={p.lesson_id} className="flex items-center justify-between gap-3 rounded-xl border border-line px-3.5 py-2.5 text-sm">
                   <span className="min-w-0">
@@ -109,13 +110,13 @@ export default async function StatisticsPage() {
           )}
         </Card>
 
-        <Card>
+        <Card className="min-w-0">
           <h2 className="mb-1 text-lg font-bold">Xato ko‘p qilinadigan mashqlar</h2>
           <p className="mb-4 text-sm text-muted">Noto‘g‘ri javoblar ulushi bo‘yicha. Qiyin yoki tushunarsiz mashqlarni shu yerdan topasiz.</p>
           {errors.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted">Hali mashq yechilmagan.</p>
           ) : (
-            <ol className="grid gap-2.5">
+            <ol className="grid grid-cols-1 gap-2.5">
               {errors.map((e) => (
                 <li key={e.exercise_id} className="rounded-xl border border-line px-3.5 py-2.5 text-sm">
                   <div className="flex items-center justify-between gap-3">

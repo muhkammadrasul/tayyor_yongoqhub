@@ -90,7 +90,7 @@ export function Curriculum({ courseId, modules }: { courseId: string; modules: M
           key={modules.map((m) => `${m.id}:${m.title}:${m.status}:${m.lessons.map((l) => l.id).join(",")}`).join("|")}
           items={modules}
           onReorder={(ids) => onReorder("modules", ids)}
-          className="grid gap-4"
+          className="grid grid-cols-1 gap-4"
           renderItem={(m, handle) => (
             <div className="overflow-hidden rounded-2xl border border-line bg-surface">
               <div className="flex flex-wrap items-center gap-2.5 bg-surface-2 px-3 py-2.5">
@@ -132,11 +132,12 @@ export function Curriculum({ courseId, modules }: { courseId: string; modules: M
                     key={m.lessons.map((l) => `${l.id}:${l.title}:${l.status}`).join("|")}
                     items={m.lessons}
                     onReorder={(ids) => onReorder("lessons", ids)}
-                    className="mb-3 grid gap-2"
+                    className="mb-3 grid grid-cols-1 gap-2"
                     renderItem={(l, lessonHandle) => (
-                      <div className="flex items-center gap-2.5 rounded-xl border border-line bg-bg px-2.5 py-2">
+                      // flex-wrap: tor ekranda tugmalar keyingi qatorga tushadi, dars nomi qisilib ketmaydi
+                      <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-line bg-bg px-2.5 py-2">
                         {lessonHandle}
-                        <Link href={`/admin-panel/darslar/${l.id}`} className="min-w-0 flex-1 truncate text-[15px] font-semibold hover:text-primary-ink">{l.title}</Link>
+                        <Link href={`/admin-panel/darslar/${l.id}`} className="min-w-[9rem] flex-1 truncate py-1 text-[15px] font-semibold hover:text-primary-ink">{l.title}</Link>
                         <StatusBadge status={l.status} />
                         <button type="button" className={iconBtn} disabled={pending}
                           aria-label={l.status === "published" ? "Darsni nashrdan olish" : "Darsni nashr qilish"}

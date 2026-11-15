@@ -11,7 +11,7 @@ import { createClient } from "@/lib/supabase/client";
 import { btn } from "@/lib/ui";
 
 const inputClass =
-  "h-12 w-full rounded-xl border border-line-strong bg-bg px-4 text-[15px] text-fg outline-none transition focus:border-primary focus:ring-4 focus:ring-primary-soft placeholder:text-muted";
+  "h-12 w-full rounded-xl border border-line-strong bg-bg px-4 text-[16px] text-fg outline-none transition focus:border-primary focus:ring-4 focus:ring-primary-soft placeholder:text-muted";
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();

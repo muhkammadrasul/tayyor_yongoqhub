@@ -23,7 +23,9 @@ So‘ng <http://localhost:3000> ni oching. To‘liq sozlash (Supabase, Google OA
 | Kirish (email va profil tayyor, Google hali sozlanmagan) | Tayyor va sinalgan |
 | Admin panel, 1-qism: yo‘nalish, kurs (muqova), modul, dars (YouTube, nazariya), tartiblash, nashr | Tayyor va sinalgan (`/admin-panel`) |
 | Kurs va dars sahifalari (talabalar uchun): kurs dasturi, video, nazariya, «Videoni ko‘rdim» | Tayyor va sinalgan |
-| Mashqlar (test, bo‘sh joy, C++) va ularni yaratish | Navbatda |
+| Mashqlar: «bo‘sh joyni to‘ldirish» (admin yaratadi, talaba topshiradi, serverda tekshiriladi, 70% o‘tish chegarasi) | Tayyor va sinalgan |
+| Mashqlar: test (ABCD): admin yaratadi (bittalab yoki matndan), talaba «Tekshirish» bilan topshiradi, to‘g‘ri variant yashil | Tayyor va sinalgan |
+| Mashqlar: C++ topshiriqlari (Piston) va xatolarni o‘zbekchaga o‘girish | Navbatda |
 | MP4, PDF, CPP yuklash; talabalar va statistika (admin) | Navbatda |
 | AI yordamchi | Navbatda |
 

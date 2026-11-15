@@ -48,11 +48,12 @@ export function UserMenu() {
   if (!user) {
     return (
       <>
-        <Link href="/kirish" className={btn("ghost", "md", "hidden gap-1.5 text-fg sm:inline-flex")}>
+        {/* max-sm:hidden — telefonda yashiriladi. (btn() ichida inline-flex bor, shuning uchun oddiy «hidden» ishlamaydi) */}
+        <Link href="/kirish" className={btn("ghost", "md", "gap-1.5 text-fg max-sm:hidden")}>
           <UserRound className="size-[18px] text-primary-ink" />
           Kirish
         </Link>
-        <Link href="/royxatdan-otish" className={btn("primary", "md", "hidden sm:inline-flex")}>
+        <Link href="/royxatdan-otish" className={btn("primary", "md", "max-sm:hidden")}>
           Ro‘yxatdan o‘tish
         </Link>
         <Link href="/kirish" className={`${iconBtn} sm:hidden`} aria-label="Kirish">
@@ -72,11 +73,13 @@ export function UserMenu() {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex h-10 items-center gap-2 rounded-full border border-line bg-surface py-0 pl-1 pr-2.5 text-sm font-bold sm:pr-3"
+        aria-label="Profil menyusi"
+        className="flex h-10 items-center gap-2 rounded-full border border-line bg-surface py-0 pl-1 pr-1 text-sm font-bold sm:pr-3"
       >
         <Avatar url={profile?.avatar_url} label={initials(profile?.first_name, profile?.last_name, user.email)} />
         <span className="hidden max-w-[110px] truncate sm:inline">{first}</span>
-        <ChevronDown className="size-4 text-muted" />
+        {/* Telefonda joy tejash uchun faqat avatar ko'rinadi */}
+        <ChevronDown className="hidden size-4 text-muted sm:block" />
       </button>
       {open && (
         <div role="menu" className="absolute right-0 top-[calc(100%+8px)] z-50 min-w-[220px] rounded-2xl border border-line bg-surface p-1.5 shadow-pop">

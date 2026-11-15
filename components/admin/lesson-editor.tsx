@@ -2,9 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Eye, EyeOff, FileText, ListChecks, LoaderCircle, Lock, Save, Trash2, Video } from "lucide-react";
+import { Eye, EyeOff, FileText, LoaderCircle, Lock, Save, Trash2, Video } from "lucide-react";
 import { deleteLesson, setLessonStatus, updateLesson } from "@/app/admin-panel/actions";
+import { ExerciseManager, type ExerciseItem } from "@/components/admin/exercise-manager";
 import { Flash, useFlash } from "@/components/admin/flash";
+import { QuizManager, type QuizAdminItem } from "@/components/admin/quiz-manager";
 import { Card, Field, StatusBadge, adminInput, adminTextarea } from "@/components/admin/ui";
 import { Markdown } from "@/components/markdown";
 import { parseYouTubeId, youTubeEmbedUrl } from "@/lib/youtube";
@@ -19,7 +21,17 @@ type Lesson = {
   status: "draft" | "published";
 };
 
-export function LessonEditor({ lesson, courseId }: { lesson: Lesson; courseId: string | null }) {
+export function LessonEditor({
+  lesson,
+  courseId,
+  exercises,
+  quizzes,
+}: {
+  lesson: Lesson;
+  courseId: string | null;
+  exercises: ExerciseItem[];
+  quizzes: QuizAdminItem[];
+}) {
   const router = useRouter();
   const { flash, show, clear } = useFlash();
   const [pending, start] = useTransition();
@@ -100,7 +112,7 @@ export function LessonEditor({ lesson, courseId }: { lesson: Lesson; courseId: s
           e.preventDefault();
           save();
         }}
-        className="grid gap-5"
+        className="grid grid-cols-1 gap-5"
       >
         <Card className="grid gap-4">
           <Field label="Dars nomi">
@@ -166,20 +178,13 @@ export function LessonEditor({ lesson, courseId }: { lesson: Lesson; courseId: s
           )}
         </Card>
 
-        <div className="grid gap-5 sm:grid-cols-2">
-          {[
-            { icon: FileText, title: "Yuklab olinadigan fayllar", text: "PDF konspekt va .cpp shablonlar" },
-            { icon: ListChecks, title: "Mashqlar", text: "Test, bo‘sh joy va C++ topshiriqlari" },
-          ].map(({ icon: Icon, title, text }) => (
-            <Card key={title} className="flex items-center gap-3.5 border-dashed opacity-80">
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-surface-3 text-muted"><Icon className="size-5" /></span>
-              <div>
-                <b className="block text-[15px]">{title}</b>
-                <small className="text-[13px] text-muted">{text} — keyingi qismda qo‘shiladi</small>
-              </div>
-            </Card>
-          ))}
-        </div>
+        <Card className="flex items-center gap-3.5 border-dashed opacity-80">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-surface-3 text-muted"><FileText className="size-5" /></span>
+          <div>
+            <b className="block text-[15px]">Yuklab olinadigan fayllar</b>
+            <small className="text-[13px] text-muted">PDF konspekt va .cpp shablonlar — keyingi qismda qo‘shiladi</small>
+          </div>
+        </Card>
 
         <div className="sticky bottom-4 z-10 flex justify-end">
           <button type="submit" disabled={pending || urlInvalid} className={btn("primary", "lg", "shadow-pop")}>
@@ -187,6 +192,10 @@ export function LessonEditor({ lesson, courseId }: { lesson: Lesson; courseId: s
           </button>
         </div>
       </form>
+
+      {/* Mashqlar o'z amallariga ega (alohida saqlanadi), shuning uchun dars shaklidan tashqarida */}
+      <QuizManager lessonId={lesson.id} items={quizzes} />
+      <ExerciseManager lessonId={lesson.id} items={exercises} />
     </>
   );
 }

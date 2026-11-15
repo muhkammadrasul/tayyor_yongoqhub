@@ -3,6 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { LessonEditor } from "@/components/admin/lesson-editor";
+import type { ExerciseItem } from "@/components/admin/exercise-manager";
+import type { QuizAdminItem } from "@/components/admin/quiz-manager";
+import { requireAdmin } from "@/lib/auth/dal";
+import { readAnswers, readSentences, toAuthoring } from "@/lib/exercises/fill-blank";
+import { readCorrect, readOptions } from "@/lib/exercises/quiz";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Darsni tahrirlash" };
@@ -35,6 +41,31 @@ export default async function EditLessonPage({ params }: PageProps<"/admin-panel
   const lesson = data as unknown as Row;
   const course = Array.isArray(lesson.modules?.courses) ? lesson.modules?.courses[0] : lesson.modules?.courses;
 
+  // To'g'ri javoblar talabaga yopiq ustunda turadi; admin tahrirlashi uchun serverda (administrator tekshirilgach) o'qiladi
+  await requireAdmin();
+  const { data: allRows } = await createAdminClient()
+    .from("exercises")
+    .select("id,exercise_type,prompt_uz,options_json,correct_answer")
+    .eq("lesson_id", id)
+    .in("exercise_type", ["fill_blank", "quiz"])
+    .order("order_index")
+    .order("created_at");
+  const exRows = (allRows ?? []).filter((e) => e.exercise_type === "fill_blank");
+  const quizzes: QuizAdminItem[] = (allRows ?? [])
+    .filter((e) => e.exercise_type === "quiz")
+    .map((e) => ({ id: e.id as string, question: e.prompt_uz as string, options: readOptions(e.options_json), correct: readCorrect(e.correct_answer) }));
+  const exercises: ExerciseItem[] = exRows.map((e) => {
+    const sentences = readSentences(e.options_json);
+    const answers = readAnswers(e.correct_answer);
+    return {
+      id: e.id as string,
+      title: e.prompt_uz as string,
+      text: toAuthoring(sentences, answers),
+      sentences: sentences.length,
+      blanks: answers.reduce((n, line) => n + line.length, 0),
+    };
+  });
+
   return (
     <>
       <nav aria-label="Yo‘l" className="mb-4 flex flex-wrap items-center gap-1.5 text-[13px] font-semibold text-muted">
@@ -51,6 +82,8 @@ export default async function EditLessonPage({ params }: PageProps<"/admin-panel
 
       <LessonEditor
         courseId={course?.id ?? null}
+        exercises={exercises}
+        quizzes={quizzes}
         lesson={{
           id: lesson.id,
           title: lesson.title,

@@ -1,5 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { CATALOG_TAG } from "@/lib/catalog";
+import { readSentences } from "@/lib/exercises/fill-blank";
+import { readOptions } from "@/lib/exercises/quiz";
 import { publicStorageUrl } from "@/lib/storage";
 import { createPublicClient } from "@/lib/supabase/public";
 
@@ -18,6 +20,12 @@ export type CourseDetail = {
   modules: ModuleLite[];
 };
 
+/** Talabaga ko'rinadigan «bo'sh joyni to'ldirish» to'plami (to'g'ri javoblarsiz) */
+export type FillBlankSet = { id: string; title: string; sentences: string[] };
+
+/** Talabaga ko'rinadigan test savoli: 4 ta variant, to'g'ri variant YO'Q */
+export type QuizItem = { id: string; question: string; options: string[] };
+
 export type LessonDetail = {
   id: string;
   title: string;
@@ -27,6 +35,8 @@ export type LessonDetail = {
   videoUrl: string | null;
   theory: string | null;
   moduleTitle: string;
+  quizzes: QuizItem[];
+  fillBlanks: FillBlankSet[];
 };
 
 type CourseRow = {
@@ -99,6 +109,9 @@ type LessonRow = {
   video_path: string | null;
   theory_content: string | null;
   modules: { title: string; courses: { slug: string } | { slug: string }[] } | { title: string; courses: { slug: string } | { slug: string }[] }[];
+  exercises:
+    | { id: string; exercise_type: string; prompt_uz: string; options_json: unknown; order_index: number; created_at: string }[]
+    | null;
 };
 
 /** Bitta dars. Dars shu kursga tegishli va nashr qilingan bo'lsagina qaytadi. */
@@ -109,7 +122,10 @@ export async function getLesson(courseSlug: string, lessonId: string): Promise<L
 
   const { data } = await createPublicClient()
     .from("lessons")
-    .select("id,title,description,media_type,youtube_url,video_path,theory_content,modules!inner(title,courses!inner(slug))")
+    // Mashqlarning faqat ochiq ustunlari olinadi (to'g'ri javob ustuni talabaga yopiq)
+    .select(
+      "id,title,description,media_type,youtube_url,video_path,theory_content,modules!inner(title,courses!inner(slug)),exercises(id,exercise_type,prompt_uz,options_json,order_index,created_at)",
+    )
     .eq("id", lessonId)
     .eq("modules.courses.slug", courseSlug)
     .maybeSingle();
@@ -126,6 +142,15 @@ export async function getLesson(courseSlug: string, lessonId: string): Promise<L
     videoUrl: publicStorageUrl("lesson-videos", l.video_path),
     theory: l.theory_content,
     moduleTitle: mod?.title ?? "",
+    quizzes: [...(l.exercises ?? [])]
+      .filter((e) => e.exercise_type === "quiz")
+      .sort((a, b) => a.order_index - b.order_index || a.created_at.localeCompare(b.created_at))
+      .map((e) => ({ id: e.id, question: e.prompt_uz, options: readOptions(e.options_json) }))
+      .filter((q) => q.options.length === 4),
+    fillBlanks: [...(l.exercises ?? [])]
+      .filter((e) => e.exercise_type === "fill_blank")
+      .sort((a, b) => a.order_index - b.order_index || a.created_at.localeCompare(b.created_at))
+      .map((e) => ({ id: e.id, title: e.prompt_uz, sentences: readSentences(e.options_json) })),
   };
 }
 

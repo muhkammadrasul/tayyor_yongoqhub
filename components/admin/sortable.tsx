@@ -17,7 +17,8 @@ export function SortableList<T extends Item>({
   items,
   onReorder,
   renderItem,
-  className = "grid gap-2.5",
+  // grid-cols-1: uzun matnli qatorlar ro'yxatni ekrandan kengaytirib yubormasin (minmax(0,1fr))
+  className = "grid grid-cols-1 gap-2.5",
 }: {
   items: T[];
   /** Yangi tartibdagi id lar. false qaytarsa, tartib oldingi holatga qaytadi. */

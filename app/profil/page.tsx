@@ -55,7 +55,8 @@ async function ProfileContent() {
 
   const completed = progress.filter((p) => p.is_completed).length;
   const percent = totalLessons > 0 ? Math.round((completed / totalLessons) * 100) : 0;
-  const quizRows = progress.filter((p) => p.quiz_done);
+  // Test topshirilgan darslar (quiz_score oxirgi natija foizi); o'tmagan urinishlar ham aniqlikka kiradi
+  const quizRows = progress.filter((p) => p.quiz_done || Number(p.quiz_score) > 0);
   const accuracy = quizRows.length ? Math.round(quizRows.reduce((s, p) => s + Number(p.quiz_score), 0) / quizRows.length) : 0;
 
   const first = profile?.first_name ?? "";

@@ -17,7 +17,7 @@ type Initial = {
 };
 
 const inputClass =
-  "h-12 w-full rounded-xl border border-line-strong bg-bg px-4 text-[15px] text-fg outline-none transition focus:border-primary focus:ring-4 focus:ring-primary-soft placeholder:text-muted";
+  "h-12 w-full rounded-xl border border-line-strong bg-bg px-4 text-[16px] text-fg outline-none transition focus:border-primary focus:ring-4 focus:ring-primary-soft placeholder:text-muted";
 
 export function ProfileEditor({ userId, initial }: { userId: string; initial: Initial }) {
   const router = useRouter();
@@ -91,7 +91,7 @@ export function ProfileEditor({ userId, initial }: { userId: string; initial: In
           rows={3}
           maxLength={500}
           placeholder="Masalan: C++, algoritmlar. Maqsadim — dasturchi bo‘lish."
-          className="w-full resize-y rounded-xl border border-line-strong bg-bg px-4 py-3 text-[15px] leading-relaxed text-fg outline-none transition focus:border-primary focus:ring-4 focus:ring-primary-soft placeholder:text-muted"
+          className="w-full resize-y rounded-xl border border-line-strong bg-bg px-4 py-3 text-[16px] leading-relaxed text-fg outline-none transition focus:border-primary focus:ring-4 focus:ring-primary-soft placeholder:text-muted"
         />
       </label>
 

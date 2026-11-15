@@ -5,6 +5,8 @@ import { z } from "zod";
 import { CATEGORY_ICON_NAMES } from "@/components/ui/category-icon";
 import { requireAdmin } from "@/lib/auth/dal";
 import { CATALOG_TAG } from "@/lib/catalog";
+import { parseAuthoring } from "@/lib/exercises/fill-blank";
+import { parseQuizBulk, validateQuestion } from "@/lib/exercises/quiz";
 import { slugify } from "@/lib/slug";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -48,7 +50,7 @@ const title = (label: string) =>
   z.string().trim().min(2, `${label} kamida 2 ta belgidan iborat bo‘lsin.`).max(150, `${label} juda uzun.`);
 const status = z.enum(["draft", "published"]);
 
-async function nextOrder(db: Db, table: "categories" | "courses" | "modules" | "lessons", col?: string, val?: string) {
+async function nextOrder(db: Db, table: "categories" | "courses" | "modules" | "lessons" | "exercises", col?: string, val?: string) {
   let q = db.from(table).select("order_index").order("order_index", { ascending: false }).limit(1);
   if (col && val) q = q.eq(col, val);
   const { data } = await q;
@@ -301,13 +303,148 @@ export async function deleteLesson(id: string): Promise<Result> {
   return ok();
 }
 
+/* ===================== MASHQLAR: BO'SH JOYNI TO'LDIRISH ===================== */
+
+const fillSchema = z.object({ title: title("Mashq nomi"), text: z.string().max(30000, "Matn juda uzun.") });
+
+/**
+ * Mashq to'plamini yaratadi. `text` — har qatorda bitta gap, to'g'ri javob [[...]] ichida.
+ * Gaplar (to'g'ri javobsiz) `options_json` ga, to'g'ri javoblar `correct_answer` ga yoziladi.
+ * `correct_answer` ustuni talabaga bazaning o'zida yopiq.
+ */
+export async function createFillBlank(input: unknown): Promise<Result> {
+  const db = await guard();
+  const p = fillSchema.extend({ lessonId: uuid }).safeParse(input);
+  if (!p.success) return firstIssue(p.error);
+  const parsed = parseAuthoring(p.data.text);
+  if (!parsed.ok) return fail(parsed.error);
+
+  const order_index = await nextOrder(db, "exercises", "lesson_id", p.data.lessonId);
+  const { data, error } = await db
+    .from("exercises")
+    .insert({
+      lesson_id: p.data.lessonId,
+      exercise_type: "fill_blank",
+      prompt_uz: p.data.title,
+      options_json: parsed.sentences,
+      correct_answer: JSON.stringify(parsed.answers),
+      order_index,
+    })
+    .select("id")
+    .single();
+  if (error) return dbError(error);
+  refresh();
+  return ok(data?.id);
+}
+
+export async function updateFillBlank(input: unknown): Promise<Result> {
+  const db = await guard();
+  const p = fillSchema.extend({ id: uuid }).safeParse(input);
+  if (!p.success) return firstIssue(p.error);
+  const parsed = parseAuthoring(p.data.text);
+  if (!parsed.ok) return fail(parsed.error);
+
+  const { error } = await db
+    .from("exercises")
+    .update({ prompt_uz: p.data.title, options_json: parsed.sentences, correct_answer: JSON.stringify(parsed.answers) })
+    .eq("id", p.data.id)
+    .eq("exercise_type", "fill_blank");
+  if (error) return dbError(error);
+  refresh();
+  return ok();
+}
+
+/* ===================== MASHQLAR: TEST (ABCD) ===================== */
+
+const quizSchema = z.object({
+  question: z.string().trim().max(1000, "Savol matni juda uzun."),
+  options: z.array(z.string().max(300, "Variant juda uzun.")).length(4, "Aniq 4 ta variant bo‘lishi kerak."),
+  correct: z.number().int().min(0).max(3),
+});
+
+/** Bitta test savolini yaratadi: 4 ta variant va to'g'ri variant raqami (0 = A, 1 = B, 2 = C, 3 = D). */
+export async function createQuiz(input: unknown): Promise<Result> {
+  const db = await guard();
+  const p = quizSchema.extend({ lessonId: uuid }).safeParse(input);
+  if (!p.success) return firstIssue(p.error);
+  const bad = validateQuestion(p.data);
+  if (bad) return fail(bad);
+
+  const order_index = await nextOrder(db, "exercises", "lesson_id", p.data.lessonId);
+  const { data, error } = await db
+    .from("exercises")
+    .insert({
+      lesson_id: p.data.lessonId,
+      exercise_type: "quiz",
+      prompt_uz: p.data.question.trim(),
+      options_json: p.data.options.map((o) => o.trim()),
+      correct_answer: String(p.data.correct),
+      order_index,
+    })
+    .select("id")
+    .single();
+  if (error) return dbError(error);
+  refresh();
+  return ok(data?.id);
+}
+
+export async function updateQuiz(input: unknown): Promise<Result> {
+  const db = await guard();
+  const p = quizSchema.extend({ id: uuid }).safeParse(input);
+  if (!p.success) return firstIssue(p.error);
+  const bad = validateQuestion(p.data);
+  if (bad) return fail(bad);
+
+  const { error } = await db
+    .from("exercises")
+    .update({ prompt_uz: p.data.question.trim(), options_json: p.data.options.map((o) => o.trim()), correct_answer: String(p.data.correct) })
+    .eq("id", p.data.id)
+    .eq("exercise_type", "quiz");
+  if (error) return dbError(error);
+  refresh();
+  return ok();
+}
+
+/** Ko'p savolni bitta matndan qo'shadi (bo'sh qator bilan ajratilgan, to'g'ri variant `*` bilan belgilangan). */
+export async function createQuizBulk(input: unknown): Promise<Result & { count?: number }> {
+  const db = await guard();
+  const p = z.object({ lessonId: uuid, text: z.string().max(100000, "Matn juda uzun.") }).safeParse(input);
+  if (!p.success) return firstIssue(p.error);
+  const parsed = parseQuizBulk(p.data.text);
+  if (!parsed.ok) return fail(parsed.error);
+
+  const start = await nextOrder(db, "exercises", "lesson_id", p.data.lessonId);
+  const { error } = await db.from("exercises").insert(
+    parsed.questions.map((q, i) => ({
+      lesson_id: p.data.lessonId,
+      exercise_type: "quiz",
+      prompt_uz: q.question,
+      options_json: q.options,
+      correct_answer: String(q.correct),
+      order_index: start + i,
+    })),
+  );
+  if (error) return dbError(error);
+  refresh();
+  return { ok: true, count: parsed.questions.length };
+}
+
+export async function deleteExercise(id: string): Promise<Result> {
+  const db = await guard();
+  if (!uuid.safeParse(id).success) return fail("Noto‘g‘ri identifikator.");
+  const { error } = await db.from("exercises").delete().eq("id", id);
+  if (error) return dbError(error);
+  refresh();
+  return ok();
+}
+
 /* ===================== TARTIB (sudrab o'zgartirish) ===================== */
 
 export async function reorder(input: unknown): Promise<Result> {
   const db = await guard();
   const p = z
     .object({
-      table: z.enum(["categories", "courses", "modules", "lessons"]),
+      table: z.enum(["categories", "courses", "modules", "lessons", "exercises"]),
       ids: z.array(uuid).min(1).max(500),
     })
     .safeParse(input);

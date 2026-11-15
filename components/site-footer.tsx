@@ -3,7 +3,8 @@ import Link from "next/link";
 import { PenLine, Phone } from "lucide-react";
 import { Logo } from "@/components/ui/logo";
 
-const link = "inline-flex items-center gap-2 text-sm text-[#c9d2ee] transition-colors hover:text-[#ffd34d]";
+// py-2: barmoq bilan bosish uchun qulay balandlik (≈36px)
+const link = "inline-flex items-center gap-2 py-2 text-sm text-[#c9d2ee] transition-colors hover:text-[#ffd34d]";
 
 /** Joriy yil. Next.js 16 da `new Date()` to'g'ridan-to'g'ri ishlatilmaydi, shuning uchun keshlanadi. */
 async function getYear() {

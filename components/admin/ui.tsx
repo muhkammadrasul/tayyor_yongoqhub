@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
 export const adminInput =
-  "h-11 w-full rounded-xl border border-line-strong bg-bg px-3.5 text-[15px] text-fg outline-none transition focus:border-primary focus:ring-4 focus:ring-primary-soft placeholder:text-muted disabled:opacity-60";
+  "h-11 w-full rounded-xl border border-line-strong bg-bg px-3.5 text-[16px] text-fg outline-none transition focus:border-primary focus:ring-4 focus:ring-primary-soft placeholder:text-muted disabled:opacity-60";
 
 export const adminTextarea =
-  "w-full resize-y rounded-xl border border-line-strong bg-bg px-3.5 py-3 text-[15px] leading-relaxed text-fg outline-none transition focus:border-primary focus:ring-4 focus:ring-primary-soft placeholder:text-muted";
+  "w-full resize-y rounded-xl border border-line-strong bg-bg px-3.5 py-3 text-[16px] leading-relaxed text-fg outline-none transition focus:border-primary focus:ring-4 focus:ring-primary-soft placeholder:text-muted";
 
 export function PageHead({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (

@@ -31,6 +31,8 @@ export function useProgress(lessonIds: string[]) {
     createClient()
       .from("user_progress")
       .select("lesson_id,video_watched,is_completed")
+      // Administrator hamma talabalar progressini o'qiy oladi, shuning uchun faqat O'ZINIKI so'raladi
+      .eq("user_id", user.id)
       .in("lesson_id", idsKey.split(","))
       .then(({ data }) => {
         if (!on) return;

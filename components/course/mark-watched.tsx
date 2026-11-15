@@ -42,7 +42,7 @@ export function MarkWatched({ lessonId }: { lessonId: string }) {
           <CircleCheck className="size-4" /> Dars ko‘rildi
         </span>
       )}
-      {watched && !done && <span className="text-sm text-muted">Video ko‘rildi. Dars mashqlar bajarilgach yakunlanadi.</span>}
+      {watched && !done && <span className="text-sm text-muted">Video ko‘rildi. Dars mashqlar muvaffaqiyatli bajarilgach yakunlanadi.</span>}
       {error && <p role="alert" className="w-full rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm font-medium text-danger">{error}</p>}
     </div>
   );

@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, ChevronRight, ListTree, VideoOff } from "lucide-react";
+import { FillBlankExercises } from "@/components/course/fill-blank-exercises";
 import { MarkWatched } from "@/components/course/mark-watched";
+import { QuizExercises } from "@/components/course/quiz-exercises";
 import { Syllabus } from "@/components/course/syllabus";
 import { Markdown } from "@/components/markdown";
 import { PageShell } from "@/components/page-shell";
@@ -44,7 +46,7 @@ async function LessonContent({ params }: { params: Params }) {
     <div className="mx-auto grid w-[min(1280px,100%-40px)] items-start gap-8 py-8 lg:grid-cols-[320px_1fr]">
       {/* Kurs dasturi: kompyuterda chap tomonda, telefonda yig'iladigan blok */}
       <aside className="lg:sticky lg:top-[96px] lg:max-h-[calc(100vh-116px)] lg:overflow-y-auto">
-        <Link href={`/kurslar/${course.slug}`} className="mb-3 inline-flex items-center gap-1.5 text-[13px] font-bold text-muted hover:text-primary-ink">
+        <Link href={`/kurslar/${course.slug}`} className="mb-1 inline-flex items-center gap-1.5 py-2 text-[13px] font-bold text-muted hover:text-primary-ink">
           <ArrowLeft className="size-3.5" /> Kurs sahifasi
         </Link>
         <h2 className="mb-3.5 text-base font-bold">{course.title}</h2>
@@ -64,7 +66,7 @@ async function LessonContent({ params }: { params: Params }) {
 
       <article className="min-w-0">
         <nav aria-label="Yo‘l" className="mb-3 flex flex-wrap items-center gap-1.5 text-[13px] font-semibold text-muted">
-          <Link href={`/kurslar/${course.slug}`} className="hover:text-primary-ink">{course.title}</Link>
+          <Link href={`/kurslar/${course.slug}`} className="py-1.5 hover:text-primary-ink">{course.title}</Link>
           <ChevronRight className="size-3.5" />
           <span>{lesson.moduleTitle}</span>
         </nav>
@@ -108,6 +110,12 @@ async function LessonContent({ params }: { params: Params }) {
           </div>
           {lesson.theory?.trim() ? <Markdown>{lesson.theory}</Markdown> : <p className="text-muted">Bu dars uchun nazariya hali qo‘shilmagan.</p>}
         </section>
+
+        {/* Mashqlar: nazariyadan keyin, sahifadan chiqmasdan bajariladi (avval test, keyin bo'sh joy) */}
+        {(lesson.quizzes ?? []).length > 0 && <QuizExercises lessonId={lesson.id} questions={lesson.quizzes} />}
+
+        {/* `?? []`: dastur yangilangan paytda keshda eski (mashqsiz) dars yozuvi turgan bo'lishi mumkin */}
+        {(lesson.fillBlanks ?? []).length > 0 && <FillBlankExercises lessonId={lesson.id} sets={lesson.fillBlanks} />}
 
         {/* Oldingi / keyingi dars */}
         <div className="mt-8 flex flex-wrap justify-between gap-3">
