@@ -15,7 +15,13 @@ async function writeProgress(
   db: Admin,
   userId: string,
   lessonId: string,
-  change: { videoWatched?: boolean; blankPassed?: boolean; quiz?: { passed: boolean; score: number } },
+  change: {
+    videoWatched?: boolean;
+    blankPassed?: boolean;
+    quiz?: { passed: boolean; score: number };
+    /** Talaba natijasini o'chirganda: shu turdagi mashq «o'tilgan» holatdan chiqariladi */
+    reset?: "fill_blank" | "quiz";
+  },
 ) {
   const [{ data: exercises }, { data: prev }] = await Promise.all([
     db.from("exercises").select("exercise_type").eq("lesson_id", lessonId),
@@ -30,9 +36,10 @@ async function writeProgress(
   const types = new Set((exercises ?? []).map((e) => e.exercise_type as string));
   const watched = change.videoWatched ?? !!prev?.video_watched;
   // Bir marta muvaffaqiyatli topshirilgan mashq keyingi (pastroq) urinish bilan bekor bo'lmaydi
-  const blankPassed = change.blankPassed === undefined ? !!prev?.blank_passed : !!prev?.blank_passed || change.blankPassed;
-
-  const quizDone = change.quiz ? !!prev?.quiz_done || change.quiz.passed : !!prev?.quiz_done;
+  // (natija o'chirilgan bo'lsa, `reset` shu turdagi mashqni «o'tilmagan» holatga qaytaradi)
+  const blankPassed =
+    change.reset === "fill_blank" ? false : change.blankPassed === undefined ? !!prev?.blank_passed : !!prev?.blank_passed || change.blankPassed;
+  const quizDone = change.reset === "quiz" ? false : change.quiz ? !!prev?.quiz_done || change.quiz.passed : !!prev?.quiz_done;
 
   const exercisesDone =
     (!types.has("quiz") || quizDone) && (!types.has("fill_blank") || blankPassed) && (!types.has("cpp_code") || !!prev?.cpp_passed);
@@ -45,7 +52,7 @@ async function writeProgress(
       video_watched: watched,
       blank_passed: blankPassed,
       quiz_done: quizDone,
-      ...(change.quiz ? { quiz_score: change.quiz.score } : {}),
+      ...(change.reset === "quiz" ? { quiz_score: 0 } : change.quiz ? { quiz_score: change.quiz.score } : {}),
       is_completed: completed,
       completed_at: completed ? (prev?.completed_at ?? new Date().toISOString()) : null,
     },
@@ -67,6 +74,11 @@ export function recordVideoWatched(userId: string, lessonId: string, watched: bo
 /** Bo'sh joy mashqlari natijasini yozadi (serverda hisoblangan `passed` bilan). */
 export function recordBlankResult(userId: string, lessonId: string, passed: boolean) {
   return writeProgress(createAdminClient(), userId, lessonId, { blankPassed: passed });
+}
+
+/** Talaba mashq natijasini o'chirgandan keyin progressni qayta hisoblaydi. */
+export function recordReset(userId: string, lessonId: string, type: "fill_blank" | "quiz") {
+  return writeProgress(createAdminClient(), userId, lessonId, { reset: type });
 }
 
 /** Test (ABCD) natijasini yozadi: serverda hisoblangan o'tgan/o'tmaganligi va foiz (0-100). */

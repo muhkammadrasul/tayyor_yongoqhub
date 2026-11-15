@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { ArrowDown, CircleAlert, CircleCheck, LoaderCircle, PenLine, RotateCcw, Send } from "lucide-react";
 import { revealBlankAnswer, submitFillBlanks } from "@/app/kurslar/actions";
 import { useAuth } from "@/components/auth/auth-provider";
+import { ResetResult } from "@/components/course/reset-result";
 import { PROGRESS_EVENT } from "@/components/course/use-progress";
 import { BLANK, PASS_PERCENT, percentOf } from "@/lib/exercises/fill-blank";
 import type { FillBlankSet } from "@/lib/course";
@@ -315,6 +316,23 @@ export function FillBlankExercises({ lessonId, sets }: { lessonId: string; sets:
           {error && <p role="alert" className="mb-4 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm font-medium text-danger">{error}</p>}
 
           <div className="flex flex-wrap items-center gap-3">
+            {summary && (
+              <ResetResult
+                lessonId={lessonId}
+                type="fill_blank"
+                what="mashq"
+                onDone={() => {
+                  setValues(emptyValues(sets));
+                  setMarks({});
+                  setShown({});
+                  setSummary(null);
+                  setDirty(false);
+                  setError(null);
+                  answerCache.current = {};
+                  window.dispatchEvent(new Event(PROGRESS_EVENT));
+                }}
+              />
+            )}
             <button type="submit" disabled={pending} className={btn("primary", "lg")}>
               {pending ? <LoaderCircle className="size-[18px] animate-spin" /> : summary ? <RotateCcw className="size-[18px]" /> : <Send className="size-[18px]" />}
               {summary ? "Qayta topshirish" : "Javoblarni topshirish"}

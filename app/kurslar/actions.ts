@@ -4,7 +4,7 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { PASS_PERCENT, gradeSet, percentOf, readAnswers } from "@/lib/exercises/fill-blank";
 import { readCorrect } from "@/lib/exercises/quiz";
-import { recordBlankResult, recordQuizResult, recordVideoWatched } from "@/lib/progress";
+import { recordBlankResult, recordQuizResult, recordReset, recordVideoWatched } from "@/lib/progress";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -117,7 +117,41 @@ export async function submitFillBlanks(input: unknown): Promise<BlankSubmitResul
   }
 }
 
-export type RevealResult = { ok: true; answer: string } | { ok: false; error: string };
+export type ResetResult = { ok: true; completed: boolean } | { ok: false; error: string };
+
+/**
+ * Talabaning o'z natijasini o'chiradi: shu darsdagi tanlangan turdagi mashqlar bo'yicha barcha urinishlari
+ * o'chiriladi va progress qayta hisoblanadi (dars «ko'rildi» holatidan chiqishi mumkin).
+ * Faqat tizimga kirgan foydalanuvchining O'Z ma'lumoti o'chadi.
+ */
+export async function resetExerciseResults(input: unknown): Promise<ResetResult> {
+  const p = z.object({ lessonId: z.string().uuid(), type: z.enum(["fill_blank", "quiz"]) }).safeParse(input);
+  if (!p.success) return { ok: false, error: "Noto‘g‘ri so‘rov." };
+
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "Tizimga kiring." };
+
+  const userDb = await createClient();
+  const { data: lesson } = await userDb.from("lessons").select("id").eq("id", p.data.lessonId).maybeSingle();
+  if (!lesson) return { ok: false, error: "Dars topilmadi." };
+
+  try {
+    const db = createAdminClient();
+    const { data: rows, error } = await db.from("exercises").select("id").eq("lesson_id", p.data.lessonId).eq("exercise_type", p.data.type);
+    if (error) throw error;
+    const ids = (rows ?? []).map((r) => r.id as string);
+    if (ids.length > 0) {
+      const del = await db.from("exercise_attempts").delete().eq("user_id", user.id).in("exercise_id", ids);
+      if (del.error) throw del.error;
+    }
+    const { completed } = await recordReset(user.id, p.data.lessonId, p.data.type);
+    return { ok: true, completed };
+  } catch {
+    return { ok: false, error: "O‘chirib bo‘lmadi. Qayta urinib ko‘ring." };
+  }
+}
+
+export type RevealResult ={ ok: true; answer: string } | { ok: false; error: string };
 
 /**
  * Xato topshirilgan bo'sh joyning to'g'ri javobini ko'rsatadi (talaba qizil «!» belgisini bosganda).

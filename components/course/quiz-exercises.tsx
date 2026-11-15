@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { CircleAlert, CircleCheck, CircleX, ListChecks, LoaderCircle, RotateCcw } from "lucide-react";
 import { submitQuiz } from "@/app/kurslar/actions";
 import { useAuth } from "@/components/auth/auth-provider";
+import { ResetResult } from "@/components/course/reset-result";
 import { PROGRESS_EVENT } from "@/components/course/use-progress";
 import type { QuizItem } from "@/lib/course";
 import { PASS_PERCENT, percentOf } from "@/lib/exercises/fill-blank";
@@ -213,6 +214,21 @@ export function QuizExercises({ lessonId, questions }: { lessonId: string; quest
           {error && <p role="alert" className="mb-4 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm font-medium text-danger">{error}</p>}
 
           <div className="flex flex-wrap items-center gap-3">
+            {summary && (
+              <ResetResult
+                lessonId={lessonId}
+                type="quiz"
+                what="test"
+                onDone={() => {
+                  setAnswers({});
+                  setMarks({});
+                  setSummary(null);
+                  setDirty(false);
+                  setError(null);
+                  window.dispatchEvent(new Event(PROGRESS_EVENT));
+                }}
+              />
+            )}
             <button type="submit" disabled={pending} className={btn("primary", "lg")}>
               {pending ? <LoaderCircle className="size-[18px] animate-spin" /> : summary ? <RotateCcw className="size-[18px]" /> : <CircleCheck className="size-[18px]" />}
               {summary ? "Qayta tekshirish" : "Tekshirish"}
