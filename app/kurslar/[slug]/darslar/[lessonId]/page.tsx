@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, ChevronRight, ListTree, VideoOff } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight, ListTree, VideoOff } from "lucide-react";
 import { FillBlankExercises } from "@/components/course/fill-blank-exercises";
 import { MarkWatched } from "@/components/course/mark-watched";
 import { QuizExercises } from "@/components/course/quiz-exercises";
 import { Syllabus } from "@/components/course/syllabus";
-import { Markdown } from "@/components/markdown";
 import { PageShell } from "@/components/page-shell";
 import { flattenLessons, getCourse, getLesson } from "@/lib/course";
 import { btn } from "@/lib/ui";
@@ -99,19 +98,7 @@ async function LessonContent({ params }: { params: Params }) {
 
         <MarkWatched lessonId={lesson.id} />
 
-        {/* Nazariya */}
-        <section className="mt-8 rounded-2xl border border-line bg-surface p-6 sm:p-7">
-          <div className="mb-5 flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-xl bg-primary-soft text-primary-ink"><BookOpen className="size-5" /></span>
-            <div>
-              <h2 className="text-[19px] font-bold">Nazariya</h2>
-              <small className="text-[13px] text-muted">Darsning qisqacha mazmuni</small>
-            </div>
-          </div>
-          {lesson.theory?.trim() ? <Markdown>{lesson.theory}</Markdown> : <p className="text-muted">Bu dars uchun nazariya hali qo‘shilmagan.</p>}
-        </section>
-
-        {/* Mashqlar: nazariyadan keyin, sahifadan chiqmasdan bajariladi (avval test, keyin bo'sh joy) */}
+        {/* Mashqlar: videodan keyin, sahifadan chiqmasdan bajariladi (avval test, keyin bo'sh joy) */}
         {(lesson.quizzes ?? []).length > 0 && <QuizExercises lessonId={lesson.id} questions={lesson.quizzes} />}
 
         {/* `?? []`: dastur yangilangan paytda keshda eski (mashqsiz) dars yozuvi turgan bo'lishi mumkin */}

@@ -7,12 +7,12 @@ import { createFillBlank, deleteExercise, reorder, updateFillBlank } from "@/app
 import { Flash, useFlash } from "@/components/admin/flash";
 import { SortableList } from "@/components/admin/sortable";
 import { Card, Field, adminInput, adminTextarea } from "@/components/admin/ui";
-import { PASS_PERCENT, parseAuthoring } from "@/lib/exercises/fill-blank";
+import { PASS_PERCENT, lineKind, parseAuthoring } from "@/lib/exercises/fill-blank";
 import { btn } from "@/lib/ui";
 
-export type ExerciseItem = { id: string; title: string; text: string; sentences: number; blanks: number };
+export type ExerciseItem = { id: string; title: string; instruction: string; columns: 1 | 2 | 3; text: string; sentences: number; blanks: number };
 
-const EXAMPLE = "Someone [[has broken]] (to break) the window of my car.\n[[Have you eaten]] (you / to eat) your breakfast?\nShe [[hasn't visited|has not visited]] (not / to visit) Paris yet.";
+const EXAMPLE = "@ Someone [[has broken]] (to break) the window of my car.\n[[Have you eaten]] (you / to eat) your breakfast?\nShe [[hasn't visited|has not visited]] (not / to visit) Paris yet.\n# Write the negative form.\nI [[am not]] tired.";
 
 /** Darsning «bo'sh joyni to'ldirish» mashqlarini yaratish, tahrirlash, tartiblash va o'chirish */
 export function ExerciseManager({ lessonId, items }: { lessonId: string; items: ExerciseItem[] }) {
@@ -22,6 +22,8 @@ export function ExerciseManager({ lessonId, items }: { lessonId: string; items: 
 
   const [editing, setEditing] = useState<null | "new" | string>(null);
   const [title, setTitle] = useState("");
+  const [instruction, setInstruction] = useState("");
+  const [columns, setColumns] = useState<1 | 2 | 3>(1);
   const [text, setText] = useState("");
 
   const parsed = useMemo(() => (text.trim() ? parseAuthoring(text) : null), [text]);
@@ -32,10 +34,14 @@ export function ExerciseManager({ lessonId, items }: { lessonId: string; items: 
     if (item === "new") {
       setEditing("new");
       setTitle("");
+      setInstruction("");
+      setColumns(1);
       setText("");
     } else {
       setEditing(item.id);
       setTitle(item.title);
+      setInstruction(item.instruction);
+      setColumns(item.columns);
       setText(item.text);
     }
   }
@@ -43,7 +49,8 @@ export function ExerciseManager({ lessonId, items }: { lessonId: string; items: 
   function save() {
     clear();
     start(async () => {
-      const r = editing === "new" ? await createFillBlank({ lessonId, title, text }) : await updateFillBlank({ id: editing, title, text });
+      const payload = { title, instruction, columns, text };
+      const r = editing === "new" ? await createFillBlank({ lessonId, ...payload }) : await updateFillBlank({ id: editing, ...payload });
       if (!r.ok) return show(false, r.error);
       show(true, editing === "new" ? "Mashq qo‘shildi." : "Mashq saqlandi.");
       setEditing(null);
@@ -134,9 +141,22 @@ export function ExerciseManager({ lessonId, items }: { lessonId: string; items: 
             </button>
           </div>
 
-          <Field label="Mashq nomi" hint="Talabaga sarlavha sifatida ko‘rinadi. Masalan: Present Perfect (Hozirgi tugallangan zamon)">
+          <Field label="Mashq nomi" hint="Talabaga sarlavha sifatida ko‘rinadi. Masalan: 1.1 yoki Present Perfect (Hozirgi tugallangan zamon)">
             <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={150} className={adminInput} />
           </Field>
+
+          <div className="grid gap-4 sm:grid-cols-[1fr_180px]">
+            <Field label="Ko‘rsatma (ixtiyoriy)" hint="Kitobdagi topshiriq matni, nomning yonida ko‘rinadi. Masalan: Write the short form (she’s/we aren’t etc.).">
+              <input value={instruction} onChange={(e) => setInstruction(e.target.value)} maxLength={300} className={adminInput} />
+            </Field>
+            <Field label="Ustunlar soni" hint="Kompyuterda savollar necha ustunda ko‘rinadi.">
+              <select value={columns} onChange={(e) => setColumns(Number(e.target.value) as 1 | 2 | 3)} className={adminInput}>
+                <option value={1}>1 ustun</option>
+                <option value={2}>2 ustun</option>
+                <option value={3}>3 ustun</option>
+              </select>
+            </Field>
+          </div>
 
           <Field label="Gaplar" hint="Har bir qatorda bitta gap. To‘g‘ri javobni [[ ]] ichiga yozing.">
             <textarea
@@ -159,8 +179,11 @@ export function ExerciseManager({ lessonId, items }: { lessonId: string; items: 
               <ul className="list-disc pl-5">
                 <li>Bir nechta to‘g‘ri variant: <code>[[has broken|has already broken]]</code> (<code>|</code> belgisi bilan ajrating).</li>
                 <li>Katta-kichik harf, ortiqcha bo‘sh joy va tinish belgilari hisobga olinmaydi.</li>
-                <li><code>haven’t</code> va <code>have not</code> (shuningdek <code>won’t</code> / <code>will not</code>) avtomatik bir xil hisoblanadi.</li>
-                <li>Bitta gapda bir nechta bo‘sh joy bo‘lishi mumkin.</li>
+                <li><code>haven’t</code> va <code>have not</code> (shuningdek <code>won’t</code> / <code>will not</code>, <code>I’m</code> / <code>I am</code>) avtomatik bir xil hisoblanadi.</li>
+                <li>Qisqa va to‘liq shaklni <b>farqlash</b> kerak bo‘lsa (masalan «she is not → qisqa shakl»), javob oldiga <code>=</code> qo‘ying: <code>[[=she isn’t|=she’s not]]</code>. Shunda <code>she is not</code> noto‘g‘ri hisoblanadi.</li>
+                <li>Bitta gapda bir nechta bo‘sh joy bo‘lishi mumkin. Kitobda gap boshi tayyor bo‘lsa (<code>My ......</code>), uni bo‘sh joydan tashqarida yozing.</li>
+                <li><b>Namuna</b> (kitobdagidek tayyor to‘ldirilgan savol): qator boshiga <code>@ </code> qo‘ying. Talaba uni yozmaydi, u ballga kirmaydi.</li>
+                <li><b>Ko‘rsatma qatori</b> (mashq o‘rtasida, masalan «Write the full form…»): qator boshiga <code># </code> qo‘ying. U raqamlanmaydi, raqamlar davom etadi.</li>
                 <li>Gaplarga tartib raqami yozmang, raqamlar avtomatik qo‘yiladi.</li>
               </ul>
             </div>
@@ -172,7 +195,7 @@ export function ExerciseManager({ lessonId, items }: { lessonId: string; items: 
               className={`flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium ${parsed.ok ? "bg-success-soft text-success" : "bg-danger-soft text-danger"}`}
             >
               {parsed.ok ? <CircleCheck className="mt-0.5 size-4 shrink-0" /> : <CircleAlert className="mt-0.5 size-4 shrink-0" />}
-              {parsed.ok ? `Tayyor: ${parsed.sentences.length} ta gap, ${parsed.blanks} ta bo‘sh joy.` : parsed.error}
+              {parsed.ok ? `Tayyor: ${parsed.sentences.filter((s) => lineKind(s) !== "heading").length} ta gap, ${parsed.blanks} ta bo‘sh joy.` : parsed.error}
             </p>
           )}
 

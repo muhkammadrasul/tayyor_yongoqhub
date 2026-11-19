@@ -5,7 +5,7 @@ import { z } from "zod";
 import { CATEGORY_ICON_NAMES } from "@/components/ui/category-icon";
 import { requireAdmin } from "@/lib/auth/dal";
 import { CATALOG_TAG } from "@/lib/catalog";
-import { parseAuthoring } from "@/lib/exercises/fill-blank";
+import { composeSetTitle, parseAuthoring } from "@/lib/exercises/fill-blank";
 import { parseQuizBulk, validateQuestion } from "@/lib/exercises/quiz";
 import { slugify } from "@/lib/slug";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -262,7 +262,8 @@ export async function updateLesson(input: unknown): Promise<Result> {
       title: title("Dars nomi"),
       description: z.string().trim().max(1000, "Tavsif juda uzun.").nullable(),
       youtubeUrl: z.string().trim().max(300).nullable(),
-      theory: z.string().max(100_000, "Nazariya matni juda uzun.").nullable(),
+      // Nazariya bo'limi olib tashlangan; maydon yuborilmasa, bazadagi eski matn o'zgarmaydi
+      theory: z.string().max(100_000, "Nazariya matni juda uzun.").nullable().optional(),
     })
     .safeParse(input);
   if (!p.success) return firstIssue(p.error);
@@ -276,7 +277,7 @@ export async function updateLesson(input: unknown): Promise<Result> {
       description: p.data.description || null,
       media_type: "youtube",
       youtube_url: p.data.youtubeUrl || null,
-      theory_content: p.data.theory || null,
+      ...(p.data.theory !== undefined ? { theory_content: p.data.theory || null } : {}),
     })
     .eq("id", p.data.id);
   if (error) return dbError(error);
@@ -305,7 +306,16 @@ export async function deleteLesson(id: string): Promise<Result> {
 
 /* ===================== MASHQLAR: BO'SH JOYNI TO'LDIRISH ===================== */
 
-const fillSchema = z.object({ title: title("Mashq nomi"), text: z.string().max(30000, "Matn juda uzun.") });
+const fillSchema = z.object({
+  title: title("Mashq nomi"),
+  // Kitobdagidek mashq ko'rsatmasi (masalan «Write the short form...») va savollar ustunlari soni
+  instruction: z.string().trim().max(300, "Ko‘rsatma juda uzun.").default(""),
+  columns: z.number().int().min(1).max(3).default(1),
+  text: z.string().max(30000, "Matn juda uzun."),
+});
+
+const setTitleOf = (d: { title: string; instruction: string; columns: number }) =>
+  composeSetTitle({ head: d.title, instruction: d.instruction, columns: d.columns as 1 | 2 | 3 });
 
 /**
  * Mashq to'plamini yaratadi. `text` — har qatorda bitta gap, to'g'ri javob [[...]] ichida.
@@ -325,7 +335,7 @@ export async function createFillBlank(input: unknown): Promise<Result> {
     .insert({
       lesson_id: p.data.lessonId,
       exercise_type: "fill_blank",
-      prompt_uz: p.data.title,
+      prompt_uz: setTitleOf(p.data),
       options_json: parsed.sentences,
       correct_answer: JSON.stringify(parsed.answers),
       order_index,
@@ -346,7 +356,7 @@ export async function updateFillBlank(input: unknown): Promise<Result> {
 
   const { error } = await db
     .from("exercises")
-    .update({ prompt_uz: p.data.title, options_json: parsed.sentences, correct_answer: JSON.stringify(parsed.answers) })
+    .update({ prompt_uz: setTitleOf(p.data), options_json: parsed.sentences, correct_answer: JSON.stringify(parsed.answers) })
     .eq("id", p.data.id)
     .eq("exercise_type", "fill_blank");
   if (error) return dbError(error);

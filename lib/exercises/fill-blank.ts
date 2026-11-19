@@ -44,7 +44,25 @@ export function parseAuthoring(text: string): ParseResult {
   for (let i = 0; i < lines.length; i++) {
     const n = i + 1;
     const line = lines[i];
-    if (line.length > MAX_LINE_LENGTH) return { ok: false, error: `${n}-gap juda uzun.` };
+    if (line.length > MAX_LINE_LENGTH) return { ok: false, error: `${n}-qator juda uzun.` };
+
+    // «# matn» — mashq ichidagi qo'shimcha ko'rsatma qatori (raqamlanmaydi, javob talab qilinmaydi)
+    if (line.startsWith("# ")) {
+      const text = line.slice(2).trim();
+      if (!text) return { ok: false, error: `${n}-qatorda «#» dan keyin ko‘rsatma matni yo‘q.` };
+      if (text.includes("[[")) return { ok: false, error: `${n}-qator ko‘rsatma (#), unda [[javob]] bo‘lmasin.` };
+      sentences.push(`# ${text}`);
+      answers.push([]);
+      continue;
+    }
+    // «@ gap [[javob]]» — NAMUNA: javobi tayyor ko'rsatilgan, talaba yozmaydi va ball hisoblanmaydi
+    if (line.startsWith("@ ")) {
+      const shown = [...line.matchAll(/\[\[([^[\]]*)\]\]/g)].map((m) => m[1].split("|")[0].trim());
+      if (shown.length === 0 || shown.some((s) => !s)) return { ok: false, error: `${n}-qator namuna (@): to‘g‘ri javobni [[ ]] ichiga yozing.` };
+      sentences.push(line);
+      answers.push([]);
+      continue;
+    }
 
     const lineAnswers: string[][] = [];
     let bad: string | null = null;
@@ -65,6 +83,36 @@ export function parseAuthoring(text: string): ParseResult {
     blanks += lineAnswers.length;
   }
   return { ok: true, sentences, answers, blanks };
+}
+
+export type LineKind = "normal" | "example" | "heading";
+
+/** Saqlangan qator turi: «# ...» — ko'rsatma qatori, «@ ...» — namuna, qolganlari — oddiy gap. */
+export function lineKind(sentence: string): LineKind {
+  if (sentence.startsWith("# ")) return "heading";
+  if (sentence.startsWith("@ ")) return "example";
+  return "normal";
+}
+
+export type SetTitle = { head: string; instruction: string; columns: 1 | 2 | 3 };
+
+/**
+ * Mashq sarlavhasi `prompt_uz` ustunida saqlanadi: 1-qator — nom («1.1»), 2-qator — ko'rsatma (ixtiyoriy),
+ * «cols:2» qatori — savollar necha ustunda ko'rinishi (ixtiyoriy). Eski mashqlarda faqat nom bor.
+ */
+export function parseSetTitle(raw: string): SetTitle {
+  let columns: 1 | 2 | 3 = 1;
+  const rest: string[] = [];
+  for (const l of raw.split("\n")) {
+    const m = l.trim().match(/^cols:([123])$/);
+    if (m) columns = Number(m[1]) as 1 | 2 | 3;
+    else rest.push(l);
+  }
+  return { head: (rest[0] ?? "").trim(), instruction: rest.slice(1).join(" ").trim(), columns };
+}
+
+export function composeSetTitle(t: SetTitle): string {
+  return [t.head.trim(), t.instruction.trim(), t.columns > 1 ? `cols:${t.columns}` : ""].filter((s, i) => i === 0 || s).join("\n");
 }
 
 /** Bazadagi ma'lumotdan admin tahrirlaydigan matnni qayta tiklaydi */
@@ -115,14 +163,32 @@ export function normalizeAnswer(input: string): string {
   t = t.replace(/[.,!?;:"“”()]/g, " ");
   t = t.replace(/\bwon't\b/g, "will not").replace(/\bcan't\b/g, "can not").replace(/\bshan't\b/g, "shall not");
   t = t.replace(/n't\b/g, " not");
-  t = t.replace(/'ll\b/g, " will").replace(/'ve\b/g, " have");
+  t = t.replace(/'ll\b/g, " will").replace(/'ve\b/g, " have").replace(/'re\b/g, " are").replace(/'m\b/g, " am");
   return t.replace(/\s+/g, " ").trim();
 }
 
+/**
+ * «Aynan shu shakl» rejimi uchun: faqat harf katta-kichikligi, ortiqcha bo'shliq, tinish belgilari va tirnoq turi
+ * hisobga olinmaydi. Qisqartmalar YOYILMAYDI (she isn't ≠ she is not). Qisqa/to'liq shakl mashqlari uchun.
+ */
+export function normalizeStrict(input: string): string {
+  let t = input.normalize("NFKC").toLowerCase();
+  t = t.replace(/[‘’ʼ`´]/g, "'");
+  t = t.replace(/[.,!?;:"“”()]/g, " ");
+  return t.replace(/\s+/g, " ").trim();
+}
+
+/** Variant «=» bilan boshlansa, u aynan shu shaklda yozilishi shart (qisqartmalar teng hisoblanmaydi). */
+const EXACT = "=";
+
+/** Talabaga ko'rsatiladigan variant matni («=» belgisisiz) */
+export const displayVariant = (v: string) => (v.startsWith(EXACT) ? v.slice(1).trim() : v);
+
 export function isCorrect(given: string, variants: string[]): boolean {
-  const g = normalizeAnswer(given);
-  if (!g) return false;
-  return variants.some((v) => normalizeAnswer(v) === g);
+  const loose = normalizeAnswer(given);
+  if (!loose) return false;
+  const strict = normalizeStrict(given);
+  return variants.some((v) => (v.startsWith(EXACT) ? normalizeStrict(v.slice(1)) === strict : normalizeAnswer(v) === loose));
 }
 
 export type GradedSet = {

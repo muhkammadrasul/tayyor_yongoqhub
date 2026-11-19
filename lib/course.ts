@@ -33,7 +33,6 @@ export type LessonDetail = {
   mediaType: "youtube" | "mp4";
   youtubeUrl: string | null;
   videoUrl: string | null;
-  theory: string | null;
   moduleTitle: string;
   quizzes: QuizItem[];
   fillBlanks: FillBlankSet[];
@@ -107,7 +106,6 @@ type LessonRow = {
   media_type: "youtube" | "mp4";
   youtube_url: string | null;
   video_path: string | null;
-  theory_content: string | null;
   modules: { title: string; courses: { slug: string } | { slug: string }[] } | { title: string; courses: { slug: string } | { slug: string }[] }[];
   exercises:
     | { id: string; exercise_type: string; prompt_uz: string; options_json: unknown; order_index: number; created_at: string }[]
@@ -124,7 +122,7 @@ export async function getLesson(courseSlug: string, lessonId: string): Promise<L
     .from("lessons")
     // Mashqlarning faqat ochiq ustunlari olinadi (to'g'ri javob ustuni talabaga yopiq)
     .select(
-      "id,title,description,media_type,youtube_url,video_path,theory_content,modules!inner(title,courses!inner(slug)),exercises(id,exercise_type,prompt_uz,options_json,order_index,created_at)",
+      "id,title,description,media_type,youtube_url,video_path,modules!inner(title,courses!inner(slug)),exercises(id,exercise_type,prompt_uz,options_json,order_index,created_at)",
     )
     .eq("id", lessonId)
     .eq("modules.courses.slug", courseSlug)
@@ -140,7 +138,6 @@ export async function getLesson(courseSlug: string, lessonId: string): Promise<L
     mediaType: l.media_type,
     youtubeUrl: l.youtube_url,
     videoUrl: publicStorageUrl("lesson-videos", l.video_path),
-    theory: l.theory_content,
     moduleTitle: mod?.title ?? "",
     quizzes: [...(l.exercises ?? [])]
       .filter((e) => e.exercise_type === "quiz")

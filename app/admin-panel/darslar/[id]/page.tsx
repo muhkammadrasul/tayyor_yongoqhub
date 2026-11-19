@@ -6,7 +6,7 @@ import { LessonEditor } from "@/components/admin/lesson-editor";
 import type { ExerciseItem } from "@/components/admin/exercise-manager";
 import type { QuizAdminItem } from "@/components/admin/quiz-manager";
 import { requireAdmin } from "@/lib/auth/dal";
-import { readAnswers, readSentences, toAuthoring } from "@/lib/exercises/fill-blank";
+import { lineKind, parseSetTitle, readAnswers, readSentences, toAuthoring } from "@/lib/exercises/fill-blank";
 import { readCorrect, readOptions } from "@/lib/exercises/quiz";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -21,7 +21,6 @@ type Row = {
   title: string;
   description: string | null;
   youtube_url: string | null;
-  theory_content: string | null;
   status: "draft" | "published";
   modules: { title: string; courses: { id: string; title: string } | { id: string; title: string }[] | null } | null;
 };
@@ -33,7 +32,7 @@ export default async function EditLessonPage({ params }: PageProps<"/admin-panel
   const db = await createClient();
   const { data } = await db
     .from("lessons")
-    .select("id,title,description,youtube_url,theory_content,status,modules(title,courses(id,title))")
+    .select("id,title,description,youtube_url,status,modules(title,courses(id,title))")
     .eq("id", id)
     .maybeSingle();
   if (!data) notFound();
@@ -57,11 +56,14 @@ export default async function EditLessonPage({ params }: PageProps<"/admin-panel
   const exercises: ExerciseItem[] = exRows.map((e) => {
     const sentences = readSentences(e.options_json);
     const answers = readAnswers(e.correct_answer);
+    const t = parseSetTitle(e.prompt_uz as string);
     return {
       id: e.id as string,
-      title: e.prompt_uz as string,
+      title: t.head,
+      instruction: t.instruction,
+      columns: t.columns,
       text: toAuthoring(sentences, answers),
-      sentences: sentences.length,
+      sentences: sentences.filter((s) => lineKind(s) !== "heading").length,
       blanks: answers.reduce((n, line) => n + line.length, 0),
     };
   });
@@ -89,7 +91,6 @@ export default async function EditLessonPage({ params }: PageProps<"/admin-panel
           title: lesson.title,
           description: lesson.description ?? "",
           youtubeUrl: lesson.youtube_url ?? "",
-          theory: lesson.theory_content ?? "",
           status: lesson.status,
         }}
       />

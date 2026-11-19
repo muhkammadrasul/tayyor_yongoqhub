@@ -6,7 +6,7 @@ import { revealBlankAnswer, submitFillBlanks } from "@/app/kurslar/actions";
 import { useAuth } from "@/components/auth/auth-provider";
 import { ResetResult } from "@/components/course/reset-result";
 import { PROGRESS_EVENT } from "@/components/course/use-progress";
-import { BLANK, PASS_PERCENT, percentOf } from "@/lib/exercises/fill-blank";
+import { BLANK, PASS_PERCENT, displayVariant, lineKind, parseSetTitle, percentOf } from "@/lib/exercises/fill-blank";
 import type { FillBlankSet } from "@/lib/course";
 import { createClient } from "@/lib/supabase/client";
 import { btn } from "@/lib/ui";
@@ -212,6 +212,20 @@ export function FillBlankExercises({ lessonId, sets }: { lessonId: string; sets:
         noValidate
       >
         {sets.map((set) => {
+          const t = parseSetTitle(set.title);
+          // Qatorlar «#» ko'rsatma qatorlari bo'yicha bloklarga bo'linadi; raqamlar bloklar bo'ylab davom etadi
+          const blocks: { heading: string | null; items: { i: number; n: number }[] }[] = [{ heading: null, items: [] }];
+          let counter = 0;
+          set.sentences.forEach((s, i) => {
+            if (lineKind(s) === "heading") blocks.push({ heading: s.slice(2), items: [] });
+            else blocks[blocks.length - 1].items.push({ i, n: ++counter });
+          });
+          const multi = t.columns > 1;
+          // Ustunlar soni oynaga emas, mashq joylashgan JOY kengligiga qarab o'zgaradi (container query):
+          // tor joyda bitta ustun, o'rtacha joyda 2, keng joyda kitobdagidek 3 ustun
+          const listClass = multi
+            ? `grid grid-cols-1 gap-2 @xl:block @xl:gap-x-4 ${t.columns === 3 ? "@xl:columns-2 @3xl:columns-3" : "@xl:columns-2"}`
+            : "grid grid-cols-1 gap-2";
           const rowMarks = marks[set.id];
           const setScore = rowMarks ? rowMarks.flat().filter((m) => m === true).length : null;
           const setTotal = rowMarks ? rowMarks.flat().filter((m) => m !== undefined).length : 0;
@@ -219,28 +233,38 @@ export function FillBlankExercises({ lessonId, sets }: { lessonId: string; sets:
           return (
             <fieldset key={set.id} className="min-w-0">
               <legend className="mb-3 flex w-full flex-wrap items-center justify-between gap-2 text-[17px] font-extrabold">
-                <span>{set.title}</span>
+                <span>
+                  <b>{t.head}</b>
+                  {t.instruction && <span className="ml-2 text-[15.5px] font-semibold text-fg-2">{t.instruction}</span>}
+                </span>
                 {showScore && setScore !== null && (
                   <span className={`rounded-full px-3 py-1 text-[13px] font-bold ${setScore / setTotal >= PASS_PERCENT / 100 ? "bg-success-soft text-success" : "bg-danger-soft text-danger"}`}>
                     {setScore} / {setTotal}
                   </span>
                 )}
               </legend>
-              <ol className="grid gap-2">
-                {set.sentences.map((sentence, i) => {
+              {blocks.map((block, bi) => (
+              <div key={bi} className={`@container ${block.heading ? "mt-5" : ""}`}>
+              {block.heading && <p className="mb-2.5 text-[16.5px] font-extrabold">{block.heading}</p>}
+              <ol className={listClass}>
+                {block.items.map(({ i, n }) => {
+                  const sentence = set.sentences[i];
                   const parts = sentence.split(BLANK);
+                  const isExample = lineKind(sentence) === "example";
                   const reveals = parts.slice(0, -1).flatMap((_, k) => (shown[`${set.id}:${i}:${k}`] ? [{ k, v: shown[`${set.id}:${i}:${k}`] }] : []));
                   return (
-                    <li key={i} className="rounded-xl border border-line bg-bg px-3 py-2.5 text-[16px] sm:px-3.5">
+                    <li key={i} className={`rounded-xl border border-line bg-bg px-3 py-2.5 text-[16px] sm:px-3.5 ${multi ? "@xl:mb-2 @xl:break-inside-avoid" : ""}`}>
                       <div className="flex gap-2.5 leading-[2.5] sm:gap-3">
-                        <span className="w-6 shrink-0 text-right text-[14px] font-bold text-muted">{i + 1}.</span>
+                        <span className="w-6 shrink-0 text-right text-[14px] font-bold text-muted">{n}.</span>
                         <span className="min-w-0">
-                          {parts.map((text, k) => (
+                          {isExample ? <ExampleLine text={sentence.slice(2)} /> : null}
+                          {!isExample && parts.map((text, k) => (
                             <span key={k}>
                               {k === 0 ? text : <AfterBlank text={text} />}
                               {k < parts.length - 1 && (
                                 <BlankInput
-                                  label={`${set.title}, ${i + 1}-gap${parts.length > 2 ? `, ${k + 1}-bo‘sh joy` : ""}`}
+                                  compact={multi}
+                                  label={`${t.head}, ${n}-gap${parts.length > 2 ? `, ${k + 1}-bo‘sh joy` : ""}`}
                                   value={values[set.id]?.[i]?.[k] ?? ""}
                                   mark={marks[set.id]?.[i]?.[k] ?? null}
                                   onChange={(v) => setValue(set.id, i, k, v)}
@@ -276,6 +300,8 @@ export function FillBlankExercises({ lessonId, sets }: { lessonId: string; sets:
                   );
                 })}
               </ol>
+              </div>
+              ))}
             </fieldset>
           );
         })}
@@ -360,7 +386,30 @@ function AfterBlank({ text }: { text: string }) {
   );
 }
 
+/**
+ * Namuna qatori: kitobdagidek javobi tayyor yozilgan misol («@ gap [[javob]]»).
+ * Talaba uni to'ldirmaydi va u ballga kirmaydi.
+ */
+function ExampleLine({ text }: { text: string }) {
+  const parts = text.split(/\[\[([^\]]*)\]\]/); // toq indekslar — javoblar
+  return (
+    <>
+      {parts.map((p, idx) =>
+        idx % 2 === 1 ? (
+          <span key={idx} className="mx-1.5 inline-block rounded-lg border border-primary/50 bg-primary-soft px-2.5 py-0.5 font-bold text-fg">
+            {displayVariant(p.split("|")[0].trim())}
+          </span>
+        ) : (
+          <span key={idx}>{p}</span>
+        ),
+      )}
+      <span className="ml-2 align-middle text-[11px] font-bold uppercase tracking-wide text-muted">namuna</span>
+    </>
+  );
+}
+
 function BlankInput({
+  compact = false,
   label,
   value,
   mark,
@@ -370,6 +419,7 @@ function BlankInput({
   revealing,
   revealed,
 }: {
+  compact?: boolean;
   label: string;
   value: string;
   mark: boolean | null;
@@ -387,7 +437,7 @@ function BlankInput({
         ? "border-danger bg-danger-soft font-semibold"
         : "border-line-strong bg-surface focus:border-primary focus:ring-4 focus:ring-primary-soft";
   return (
-    <span className="relative mx-1.5 inline-block align-middle">
+    <span className="relative mx-1.5 inline-block max-w-[calc(100%-0.75rem)] align-middle">
       <input
         data-blank=""
         data-state={state}
@@ -407,7 +457,9 @@ function BlankInput({
         spellCheck={false}
         maxLength={200}
         // 16px: iPhone'da maydonga bosilganda sahifa o'zi kattalashib ketmasligi uchun. field-sizing: matn uzun bo'lsa maydon kengayadi.
-        className={`field-sizing-content h-10 min-w-[10rem] max-w-[calc(100vw-5.5rem)] rounded-lg border px-2.5 pr-10 text-[16px] text-fg outline-none transition sm:min-w-[13rem] ${style}`}
+        className={`field-sizing-content h-10 max-w-full rounded-lg border px-2.5 pr-10 text-[16px] text-fg outline-none transition ${
+          compact ? "min-w-[7rem]" : "min-w-[10rem] sm:min-w-[13rem]"
+        } ${style}`}
       />
       {state === "correct" && <CircleCheck aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 size-[18px] -translate-y-1/2 text-success" />}
       {state === "wrong" && (

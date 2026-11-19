@@ -8,7 +8,6 @@ import { ExerciseManager, type ExerciseItem } from "@/components/admin/exercise-
 import { Flash, useFlash } from "@/components/admin/flash";
 import { QuizManager, type QuizAdminItem } from "@/components/admin/quiz-manager";
 import { Card, Field, StatusBadge, adminInput, adminTextarea } from "@/components/admin/ui";
-import { Markdown } from "@/components/markdown";
 import { parseYouTubeId, youTubeEmbedUrl } from "@/lib/youtube";
 import { btn } from "@/lib/ui";
 
@@ -17,7 +16,6 @@ type Lesson = {
   title: string;
   description: string;
   youtubeUrl: string;
-  theory: string;
   status: "draft" | "published";
 };
 
@@ -39,8 +37,6 @@ export function LessonEditor({
   const [title, setTitle] = useState(lesson.title);
   const [description, setDescription] = useState(lesson.description);
   const [youtubeUrl, setYoutubeUrl] = useState(lesson.youtubeUrl);
-  const [theory, setTheory] = useState(lesson.theory);
-  const [tab, setTab] = useState<"write" | "preview">("write");
 
   const videoId = parseYouTubeId(youtubeUrl);
   const urlInvalid = youtubeUrl.trim() !== "" && !videoId;
@@ -50,7 +46,6 @@ export function LessonEditor({
     title,
     description: description.trim() || null,
     youtubeUrl: youtubeUrl.trim() || null,
-    theory: theory.trim() || null,
   });
 
   function save() {
@@ -144,38 +139,6 @@ export function LessonEditor({
               <span className="px-4 text-center text-sm text-muted">Havola kiritilgach, video shu yerda ko‘rinadi</span>
             )}
           </div>
-        </Card>
-
-        <Card>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2.5 text-[17px] font-bold"><FileText className="size-[18px] text-primary-ink" /> Nazariya</h2>
-            <div className="inline-flex rounded-xl border border-line bg-surface-2 p-1 text-[13px] font-bold" role="tablist">
-              {(["write", "preview"] as const).map((t) => (
-                <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-                  className={`rounded-lg px-3 py-1.5 ${tab === t ? "bg-surface shadow-sm" : "text-muted hover:text-fg"}`}>
-                  {t === "write" ? "Yozish" : "Ko‘rish"}
-                </button>
-              ))}
-            </div>
-          </div>
-          {tab === "write" ? (
-            <>
-              <textarea
-                value={theory}
-                onChange={(e) => setTheory(e.target.value)}
-                rows={16}
-                maxLength={100000}
-                className={`${adminTextarea} font-mono text-[14px]`}
-                placeholder={"## Sarlavha\n\nOddiy matn, **qalin** va `kod`.\n\n- Ro‘yxat bandi\n\n```\nint main() { return 0; }\n```"}
-                aria-label="Nazariya matni (Markdown)"
-              />
-              <small className="mt-2 block text-xs text-muted">Markdown: <code>## Sarlavha</code>, <code>**qalin**</code>, <code>`kod`</code>, <code>- ro‘yxat</code>, kod bloki uchun uchta teskari tirnoq.</small>
-            </>
-          ) : (
-            <div className="min-h-[300px] rounded-xl border border-line bg-bg p-5">
-              {theory.trim() ? <Markdown>{theory}</Markdown> : <p className="text-muted">Hali matn yozilmagan.</p>}
-            </div>
-          )}
         </Card>
 
         <Card className="flex items-center gap-3.5 border-dashed opacity-80">

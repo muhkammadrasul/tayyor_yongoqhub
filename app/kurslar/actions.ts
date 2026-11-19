@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth/dal";
-import { PASS_PERCENT, gradeSet, percentOf, readAnswers } from "@/lib/exercises/fill-blank";
+import { PASS_PERCENT, displayVariant, gradeSet, percentOf, readAnswers } from "@/lib/exercises/fill-blank";
 import { readCorrect } from "@/lib/exercises/quiz";
 import { recordBlankResult, recordQuizResult, recordReset, recordVideoWatched } from "@/lib/progress";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -202,7 +202,7 @@ export async function revealBlankAnswer(input: unknown): Promise<RevealResult> {
 
     const variants = readAnswers(exercise.correct_answer)[p.data.sentence]?.[p.data.blank];
     if (!variants || variants.length === 0) return { ok: false, error: "Javob topilmadi." };
-    return { ok: true, answer: variants[0] };
+    return { ok: true, answer: displayVariant(variants[0]) };
   } catch {
     return { ok: false, error: "Javobni ko‘rsatib bo‘lmadi. Qayta urinib ko‘ring." };
   }
