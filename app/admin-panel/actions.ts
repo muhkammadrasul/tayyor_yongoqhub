@@ -3,6 +3,7 @@
 import { updateTag } from "next/cache";
 import { z } from "zod";
 import { CATEGORY_ICON_NAMES } from "@/components/ui/category-icon";
+import { ATTACHMENT_MAX_BYTES } from "@/lib/attachments";
 import { requireAdmin } from "@/lib/auth/dal";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { composeSetTitle, parseAuthoring } from "@/lib/exercises/fill-blank";
@@ -181,8 +182,10 @@ export async function deleteCourse(id: string): Promise<Result> {
   const db = await guard();
   if (!uuid.safeParse(id).success) return fail("Noto‘g‘ri identifikator.");
   const { data: course } = await db.from("courses").select("cover_path").eq("id", id).maybeSingle();
+  const files = await attachmentPaths(db, "modules.course_id", id);
   const { error } = await db.from("courses").delete().eq("id", id);
   if (error) return dbError(error);
+  await removeStoredFiles(files);
   // Kurs o'chsa, uning muqova rasmi ombor'da ortib qolmasin (huquq yuqorida tekshirilgan)
   if (course?.cover_path) {
     await createAdminClient().storage.from("course-covers").remove([course.cover_path]);
@@ -231,8 +234,10 @@ export async function setModuleStatus(input: unknown): Promise<Result> {
 export async function deleteModule(id: string): Promise<Result> {
   const db = await guard();
   if (!uuid.safeParse(id).success) return fail("Noto‘g‘ri identifikator.");
+  const files = await attachmentPaths(db, "module_id", id);
   const { error } = await db.from("modules").delete().eq("id", id);
   if (error) return dbError(error);
+  await removeStoredFiles(files);
   refresh();
   return ok();
 }
@@ -298,8 +303,70 @@ export async function setLessonStatus(input: unknown): Promise<Result> {
 export async function deleteLesson(id: string): Promise<Result> {
   const db = await guard();
   if (!uuid.safeParse(id).success) return fail("Noto‘g‘ri identifikator.");
+  const files = await attachmentPaths(db, "id", id);
   const { error } = await db.from("lessons").delete().eq("id", id);
   if (error) return dbError(error);
+  await removeStoredFiles(files);
+  refresh();
+  return ok();
+}
+
+/* ===================== DARS FAYLLARI (PDF, PowerPoint) ===================== */
+
+/** Dars/modul/kurs o'chirilishidan OLDIN, unga tegishli fayllarning ombordagi manzillarini yig'adi */
+async function attachmentPaths(db: Db, by: "id" | "module_id" | "modules.course_id", value: string): Promise<string[]> {
+  let q = db.from("lessons").select("lesson_attachments(file_path),modules!inner(course_id)");
+  q = q.eq(by, value);
+  const { data } = await q;
+  return ((data ?? []) as unknown as { lesson_attachments: { file_path: string }[] | null }[]).flatMap((l) => (l.lesson_attachments ?? []).map((a) => a.file_path));
+}
+
+/** Bazadagi yozuvlar o'chgach, fayllar omborda ortib qolmasin (huquq yuqorida tekshirilgan) */
+async function removeStoredFiles(paths: string[]) {
+  if (paths.length > 0) await createAdminClient().storage.from("lesson-files").remove(paths);
+}
+
+const attachmentSchema = z.object({
+  lessonId: uuid,
+  path: z.string().max(200),
+  title: z.string().trim().min(1, "Fayl nomi bo‘sh.").max(250, "Fayl nomi juda uzun."),
+  type: z.enum(["pdf", "ppt", "pptx"]),
+  size: z.number().int().positive().max(ATTACHMENT_MAX_BYTES, "Fayl juda katta."),
+});
+
+/**
+ * Brauzer faylni omborga yuklagach, uni darsga bog'lab yozadi.
+ * Manzil shu darsning papkasida ekani tekshiriladi, shunda boshqa faylni darsga bog'lab bo'lmaydi.
+ */
+export async function addAttachment(input: unknown): Promise<Result> {
+  const db = await guard();
+  const p = attachmentSchema.safeParse(input);
+  if (!p.success) return firstIssue(p.error);
+  const expected = new RegExp(`^${p.data.lessonId}/[0-9a-f-]{36}\\.${p.data.type}$`);
+  if (!expected.test(p.data.path)) return fail("Fayl manzili noto‘g‘ri.");
+
+  const { data, error } = await db
+    .from("lesson_attachments")
+    .insert({ lesson_id: p.data.lessonId, file_title: p.data.title, file_path: p.data.path, file_type: p.data.type, file_size_bytes: p.data.size })
+    .select("id")
+    .single();
+  if (error) {
+    // 23514: bazadagi fayl turi cheklovi (PPT uchun SQL hali ishga tushirilmagan)
+    if (error.code === "23514") return fail("PowerPoint fayllari uchun bazani yangilash kerak: supabase/migrations/20261126000000_lesson_attachments_ppt.sql faylini Supabase SQL Editor'da ishga tushiring.");
+    return dbError(error);
+  }
+  refresh();
+  return ok(data?.id);
+}
+
+export async function deleteAttachment(id: string): Promise<Result> {
+  const db = await guard();
+  if (!uuid.safeParse(id).success) return fail("Noto‘g‘ri identifikator.");
+  const { data: row } = await db.from("lesson_attachments").select("file_path").eq("id", id).maybeSingle();
+  if (!row) return fail("Fayl topilmadi.");
+  const { error } = await db.from("lesson_attachments").delete().eq("id", id);
+  if (error) return dbError(error);
+  await removeStoredFiles([row.file_path as string]);
   refresh();
   return ok();
 }

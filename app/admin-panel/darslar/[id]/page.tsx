@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { LessonEditor } from "@/components/admin/lesson-editor";
+import type { AttachmentItem } from "@/components/admin/attachment-manager";
 import type { ExerciseItem } from "@/components/admin/exercise-manager";
 import type { QuizAdminItem } from "@/components/admin/quiz-manager";
 import { requireAdmin } from "@/lib/auth/dal";
@@ -39,6 +40,19 @@ export default async function EditLessonPage({ params }: PageProps<"/admin-panel
 
   const lesson = data as unknown as Row;
   const course = Array.isArray(lesson.modules?.courses) ? lesson.modules?.courses[0] : lesson.modules?.courses;
+
+  const { data: fileRows } = await db
+    .from("lesson_attachments")
+    .select("id,file_title,file_path,file_type,file_size_bytes")
+    .eq("lesson_id", id)
+    .order("created_at");
+  const attachments: AttachmentItem[] = (fileRows ?? []).map((f) => ({
+    id: f.id as string,
+    title: f.file_title as string,
+    path: f.file_path as string,
+    type: f.file_type as string,
+    size: (f.file_size_bytes as number | null) ?? null,
+  }));
 
   // To'g'ri javoblar talabaga yopiq ustunda turadi; admin tahrirlashi uchun serverda (administrator tekshirilgach) o'qiladi
   await requireAdmin();
@@ -86,6 +100,7 @@ export default async function EditLessonPage({ params }: PageProps<"/admin-panel
         courseId={course?.id ?? null}
         exercises={exercises}
         quizzes={quizzes}
+        attachments={attachments}
         lesson={{
           id: lesson.id,
           title: lesson.title,

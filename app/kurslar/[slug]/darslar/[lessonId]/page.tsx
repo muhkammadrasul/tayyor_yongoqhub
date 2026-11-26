@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeft, ArrowRight, ChevronRight, ListTree, VideoOff } from "lucide-react";
 import { FillBlankExercises } from "@/components/course/fill-blank-exercises";
+import { LessonFiles } from "@/components/course/lesson-files";
 import { MarkWatched } from "@/components/course/mark-watched";
 import { QuizExercises } from "@/components/course/quiz-exercises";
 import { Syllabus } from "@/components/course/syllabus";
@@ -97,6 +98,8 @@ async function LessonContent({ params }: { params: Params }) {
         </div>
 
         <MarkWatched lessonId={lesson.id} />
+
+        {(lesson.files ?? []).length > 0 && <LessonFiles files={lesson.files} />}
 
         {/* Mashqlar: videodan keyin, sahifadan chiqmasdan bajariladi (avval test, keyin bo'sh joy) */}
         {(lesson.quizzes ?? []).length > 0 && <QuizExercises lessonId={lesson.id} questions={lesson.quizzes} />}

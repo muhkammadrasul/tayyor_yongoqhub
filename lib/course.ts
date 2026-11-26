@@ -26,6 +26,9 @@ export type FillBlankSet = { id: string; title: string; sentences: string[] };
 /** Talabaga ko'rinadigan test savoli: 4 ta variant, to'g'ri variant YO'Q */
 export type QuizItem = { id: string; question: string; options: string[] };
 
+/** Darsga biriktirilgan yuklab olinadigan fayl */
+export type LessonFile = { id: string; title: string; type: string; size: number | null; url: string };
+
 export type LessonDetail = {
   id: string;
   title: string;
@@ -34,6 +37,7 @@ export type LessonDetail = {
   youtubeUrl: string | null;
   videoUrl: string | null;
   moduleTitle: string;
+  files: LessonFile[];
   quizzes: QuizItem[];
   fillBlanks: FillBlankSet[];
 };
@@ -110,6 +114,9 @@ type LessonRow = {
   exercises:
     | { id: string; exercise_type: string; prompt_uz: string; options_json: unknown; order_index: number; created_at: string }[]
     | null;
+  lesson_attachments:
+    | { id: string; file_title: string; file_path: string; file_type: string; file_size_bytes: number | null; created_at: string }[]
+    | null;
 };
 
 /** Bitta dars. Dars shu kursga tegishli va nashr qilingan bo'lsagina qaytadi. */
@@ -122,7 +129,7 @@ export async function getLesson(courseSlug: string, lessonId: string): Promise<L
     .from("lessons")
     // Mashqlarning faqat ochiq ustunlari olinadi (to'g'ri javob ustuni talabaga yopiq)
     .select(
-      "id,title,description,media_type,youtube_url,video_path,modules!inner(title,courses!inner(slug)),exercises(id,exercise_type,prompt_uz,options_json,order_index,created_at)",
+      "id,title,description,media_type,youtube_url,video_path,modules!inner(title,courses!inner(slug)),exercises(id,exercise_type,prompt_uz,options_json,order_index,created_at),lesson_attachments(id,file_title,file_path,file_type,file_size_bytes,created_at)",
     )
     .eq("id", lessonId)
     .eq("modules.courses.slug", courseSlug)
@@ -139,6 +146,12 @@ export async function getLesson(courseSlug: string, lessonId: string): Promise<L
     youtubeUrl: l.youtube_url,
     videoUrl: publicStorageUrl("lesson-videos", l.video_path),
     moduleTitle: mod?.title ?? "",
+    files: [...(l.lesson_attachments ?? [])]
+      .sort((a, b) => a.created_at.localeCompare(b.created_at))
+      .flatMap((f) => {
+        const url = publicStorageUrl("lesson-files", f.file_path);
+        return url ? [{ id: f.id, title: f.file_title, type: f.file_type, size: f.file_size_bytes, url }] : [];
+      }),
     quizzes: [...(l.exercises ?? [])]
       .filter((e) => e.exercise_type === "quiz")
       .sort((a, b) => a.order_index - b.order_index || a.created_at.localeCompare(b.created_at))

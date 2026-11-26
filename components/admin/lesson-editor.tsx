@@ -2,8 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Eye, EyeOff, FileText, LoaderCircle, Lock, Save, Trash2, Video } from "lucide-react";
+import { Eye, EyeOff, LoaderCircle, Lock, Save, Trash2, Video } from "lucide-react";
 import { deleteLesson, setLessonStatus, updateLesson } from "@/app/admin-panel/actions";
+import { AttachmentManager, type AttachmentItem } from "@/components/admin/attachment-manager";
 import { ExerciseManager, type ExerciseItem } from "@/components/admin/exercise-manager";
 import { Flash, useFlash } from "@/components/admin/flash";
 import { QuizManager, type QuizAdminItem } from "@/components/admin/quiz-manager";
@@ -24,11 +25,13 @@ export function LessonEditor({
   courseId,
   exercises,
   quizzes,
+  attachments,
 }: {
   lesson: Lesson;
   courseId: string | null;
   exercises: ExerciseItem[];
   quizzes: QuizAdminItem[];
+  attachments: AttachmentItem[];
 }) {
   const router = useRouter();
   const { flash, show, clear } = useFlash();
@@ -141,13 +144,8 @@ export function LessonEditor({
           </div>
         </Card>
 
-        <Card className="flex items-center gap-3.5 border-dashed opacity-80">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-surface-3 text-muted"><FileText className="size-5" /></span>
-          <div>
-            <b className="block text-[15px]">Yuklab olinadigan fayllar</b>
-            <small className="text-[13px] text-muted">PDF konspekt va .cpp shablonlar — keyingi qismda qo‘shiladi</small>
-          </div>
-        </Card>
+        {/* Fayllar o'z tugmalari bilan darhol saqlanadi (dars «Saqlash» tugmasiga bog'liq emas) */}
+        <AttachmentManager lessonId={lesson.id} items={attachments} />
 
         <div className="sticky bottom-4 z-10 flex justify-end">
           <button type="submit" disabled={pending || urlInvalid} className={btn("primary", "lg", "shadow-pop")}>
