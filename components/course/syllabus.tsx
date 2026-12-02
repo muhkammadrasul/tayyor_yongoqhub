@@ -71,8 +71,8 @@ export function Syllabus({
                       <Link
                         href={`/kurslar/${courseSlug}/darslar/${l.id}`}
                         aria-current={active ? "page" : undefined}
-                        className={`flex items-center gap-3 text-[14.5px] font-semibold transition-colors ${compact ? "px-3.5 py-2.5" : "px-5 py-3.5"} ${
-                          active ? "bg-primary-soft text-fg" : "text-fg-2 hover:bg-surface-2 hover:text-fg"
+                        className={`group flex items-center gap-3 border-l-[3px] text-[14.5px] font-semibold transition-colors ${compact ? "px-3.5 py-2.5" : "px-5 py-3.5"} ${
+                          active ? "border-primary bg-primary-soft text-fg" : "border-transparent text-fg-2 hover:border-primary hover:bg-surface-2 hover:text-fg"
                         }`}
                       >
                         <span
@@ -86,7 +86,11 @@ export function Syllabus({
                         {!compact && (
                           <span className="inline-flex items-center gap-2 text-xs font-medium text-muted">
                             {done && <span className="rounded-full bg-success-soft px-2 py-0.5 font-bold text-success">Dars ko‘rildi</span>}
-                            {l.mediaType === "mp4" ? <Film className="size-4" /> : <Play className="size-4" />}
+                            {l.mediaType === "mp4" ? (
+                              <Film className="size-4 transition-all group-hover:scale-125 group-hover:text-primary-ink" />
+                            ) : (
+                              <Play className="size-4 transition-all group-hover:scale-125 group-hover:text-primary-ink" />
+                            )}
                           </span>
                         )}
                       </Link>
