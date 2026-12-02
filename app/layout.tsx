@@ -19,11 +19,11 @@ const jetbrains = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Yong‘oq Hub — bepul IT ta’lim platformasi",
+    default: "Yong‘oq Hub — bepul ta’lim platformasi",
     template: "%s — Yong‘oq Hub",
   },
   description:
-    "Yong‘oq Hub — zamonaviy IT kasblari va dasturlashni qiziqarli, sodda va interaktiv usulda o‘rganish uchun bepul platforma.",
+    "Yong‘oq Hub — zamonaviy kasblar va xorijiy tillarni qiziqarli, sodda va interaktiv usulda o‘rganish uchun bepul platforma.",
 };
 
 export const viewport: Viewport = {

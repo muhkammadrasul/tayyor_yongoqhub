@@ -21,7 +21,7 @@ export async function SiteFooter() {
         <div>
           <Logo onDark />
           <p className="mt-3.5 max-w-[340px] text-sm text-[#9aa7cc]">
-            Zamonaviy IT kasblari va dasturlashni qiziqarli, sodda va interaktiv usulda o‘rganish uchun bepul ta’lim platformasi.
+            Zamonaviy kasblar va xorijiy tillarni qiziqarli, sodda va interaktiv usulda o‘rganish uchun bepul ta’lim platformasi.
           </p>
         </div>
         <div>

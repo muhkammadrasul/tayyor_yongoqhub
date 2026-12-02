@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { BackButton } from "@/components/back-button";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Logo } from "@/components/ui/logo";
@@ -12,7 +13,12 @@ export function PageShell({ children }: { children: ReactNode }) {
       <Suspense fallback={<HeaderFallback />}>
         <ShellHeader />
       </Suspense>
-      <main className="flex-1">{children}</main>
+      <main className="flex-1">
+        <div className="mx-auto w-[min(1200px,100%-40px)] py-3">
+          <BackButton />
+        </div>
+        {children}
+      </main>
       <SiteFooter />
     </>
   );

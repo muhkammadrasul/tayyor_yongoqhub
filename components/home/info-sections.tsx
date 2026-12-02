@@ -4,6 +4,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { GuestOnly } from "@/components/auth/guest-only";
 import { btn } from "@/lib/ui";
 
 function Heading({ title, sub, id }: { title: React.ReactNode; sub?: string; id?: string }) {
@@ -37,7 +38,7 @@ export function AboutSection() {
             Bilim hamma uchun <span className="squiggle">ochiq</span> bo‘lishi kerak
           </h2>
           <p className="mb-4 text-base text-fg-2">
-            Yong‘oq Hub — O‘zbekiston bo‘ylab kompyuter muhandisligi va dasturlashni o‘rganmoqchi bo‘lgan har bir inson uchun
+            Yong‘oq Hub — O‘zbekiston bo‘ylab zamonaviy kasblar va xorijiy tillarni o‘rganmoqchi bo‘lgan har bir inson uchun
             yaratilgan bepul ta’lim platformasi.
           </p>
           <p className="mb-4 text-base text-fg-2">
@@ -47,7 +48,7 @@ export function AboutSection() {
           <div className="mt-6 rounded-2xl border border-line border-l-4 border-l-primary bg-surface px-6 py-[22px]">
             <small className="mb-2 block text-xs font-extrabold uppercase tracking-[.08em] text-primary-ink">Bizning maqsadimiz</small>
             <p className="text-base font-semibold leading-relaxed">
-              Har bir insonga zamonaviy IT kasblari va dasturlash ilmlarini qiziqarli, sodda va interaktiv usulda masofadan yetkazish.
+              Har bir insonga zamonaviy kasblar va xorijiy tillarni qiziqarli, sodda va interaktiv usulda masofadan o‘rgatish.
             </p>
           </div>
         </div>
@@ -168,11 +169,13 @@ export function ContactSection() {
             <p className="text-base text-white/80">
               Platforma, kurslar yoki hamkorlik bo‘yicha savollaringiz bo‘lsa, rasmiy raqam orqali murojaat qiling.
             </p>
-            <div className="mt-6">
-              <Link href="/royxatdan-otish" className={btn("primary", "lg")}>
-                Bepul boshlash <ArrowRight className="size-[18px]" />
-              </Link>
-            </div>
+            <GuestOnly>
+              <div className="mt-6">
+                <Link href="/royxatdan-otish" className={btn("primary", "lg")}>
+                  Bepul boshlash <ArrowRight className="size-[18px]" />
+                </Link>
+              </div>
+            </GuestOnly>
           </div>
           <div className="relative grid gap-3">
             <a href="tel:+998505004425" className="flex items-center gap-3.5 rounded-[14px] border border-white/15 bg-white/10 px-[18px] py-4 transition-colors hover:bg-white/15">
