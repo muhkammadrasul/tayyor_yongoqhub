@@ -18,6 +18,8 @@ export type CourseDetail = {
   categoryTitle: string | null;
   categorySlug: string | null;
   modules: ModuleLite[];
+  /** Kursda haqiqatda bor narsalar (kurs kartasidagi ro'yxat) */
+  features: string[];
 };
 
 /** Talabaga ko'rinadigan «bo'sh joyni to'ldirish» to'plami (to'g'ri javoblarsiz) */
@@ -55,7 +57,16 @@ type CourseRow = {
         id: string;
         title: string;
         order_index: number;
-        lessons: { id: string; title: string; media_type: "youtube" | "mp4"; order_index: number }[] | null;
+        lessons:
+          | {
+              id: string;
+              title: string;
+              media_type: "youtube" | "mp4";
+              order_index: number;
+              exercises: { exercise_type: string }[] | null;
+              lesson_attachments: { id: string }[] | null;
+            }[]
+          | null;
       }[]
     | null;
 };
@@ -72,7 +83,7 @@ export async function getCourse(slug: string): Promise<CourseDetail | null> {
   const { data } = await createPublicClient()
     .from("courses")
     .select(
-      "id,slug,title,description,level,cover_path,categories(title,slug),modules(id,title,order_index,lessons(id,title,media_type,order_index))",
+      "id,slug,title,description,level,cover_path,categories(title,slug),modules(id,title,order_index,lessons(id,title,media_type,order_index,exercises(exercise_type),lesson_attachments(id)))",
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -90,7 +101,18 @@ export async function getCourse(slug: string): Promise<CourseDetail | null> {
         .map((l) => ({ id: l.id, title: l.title, mediaType: l.media_type })),
     }));
 
+  const allLessons = (c.modules ?? []).flatMap((m) => m.lessons ?? []);
+  const types = new Set(allLessons.flatMap((l) => (l.exercises ?? []).map((e) => e.exercise_type)));
+  const features = [
+    allLessons.length > 0 && "Video darslar",
+    types.has("quiz") && "Test mashqlari",
+    types.has("fill_blank") && "Bo‘sh joyni to‘ldirish mashqlari",
+    types.has("cpp_code") && "Brauzerda C++ amaliyoti",
+    allLessons.some((l) => l.lesson_attachments?.length) && "Yuklab olinadigan fayllar",
+  ].filter((f): f is string => !!f);
+
   return {
+    features,
     id: c.id,
     slug: c.slug,
     title: c.title,

@@ -118,7 +118,7 @@ export function QuizExercises({ lessonId, questions }: { lessonId: string; quest
     <section className="mt-8 rounded-2xl border border-line bg-surface p-5 sm:p-7" aria-labelledby="test-sarlavha">
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <span className="grid size-10 place-items-center rounded-xl bg-primary-soft text-primary-ink"><ListChecks className="size-5" /></span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-[200px]">
           <h2 id="test-sarlavha" className="text-[19px] font-bold">Test: to‘g‘ri variantni tanlang</h2>
           <small className="text-[13px] text-muted">
             Har bir savolga bitta variant tanlang. Natija «Tekshirish» tugmasini bosgandan keyin ko‘rsatiladi.

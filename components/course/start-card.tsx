@@ -47,7 +47,7 @@ export function StartCard({ course }: { course: CourseDetail }) {
       )}
 
       <ul className="mt-[18px] grid gap-2.5 text-sm text-fg-2">
-        {["Video darslar va nazariya", "Test va bo‘sh joy mashqlari", "Brauzerda C++ amaliyoti", "PDF va kod fayllari"].map((t) => (
+        {course.features.map((t) => (
           <li key={t} className="flex items-center gap-2.5">
             <CircleCheck className="size-[17px] shrink-0 text-success" /> {t}
           </li>
