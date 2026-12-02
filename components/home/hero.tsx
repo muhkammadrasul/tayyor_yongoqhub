@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Terminal, Zap } from "lucide-react";
+import { GuestOnly } from "@/components/auth/guest-only";
 import { btn } from "@/lib/ui";
 
 const HERO_PHOTO =
@@ -27,19 +28,21 @@ export function Hero({ studentCount }: { studentCount: number }) {
             <Zap className="size-4 text-[#f5a300]" /> Bepul · O‘zbek tilida · Interaktiv
           </span>
           <h1 className="my-5 text-[clamp(40px,5.6vw,70px)] font-extrabold leading-[1.05] tracking-[-0.04em]">
-            Zamonaviy texnologiyalar bilan <span className="squiggle">kelajakni</span> quramiz
+            Zamonaviy kasblar va <span className="squiggle">xorijiy tillarni</span> biz bilan o‘rganing
           </h1>
           <p className="max-w-[540px] text-lg leading-relaxed text-fg-2">
-            Yong‘oq Hub — har bir insonga zamonaviy IT kasblari va dasturlash ilmlarini qiziqarli, sodda va interaktiv usulda
-            masofadan yetkazish uchun yaratilgan erkin maydon.
+            Yong‘oq Hub — har bir inson qiziqarli, sodda va interaktiv usulda masofadan bilim olishi uchun yaratilgan erkin
+            maydon.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/#kurslar" className={btn("primary", "lg", "max-sm:flex-1")}>
               Kurslarni ko‘rish <ArrowRight className="size-[18px]" />
             </Link>
-            <Link href="/royxatdan-otish" className={btn("outline", "lg", "max-sm:flex-1")}>
-              Bepul ro‘yxatdan o‘tish
-            </Link>
+            <GuestOnly>
+              <Link href="/royxatdan-otish" className={btn("outline", "lg", "max-sm:flex-1")}>
+                Bepul ro‘yxatdan o‘tish
+              </Link>
+            </GuestOnly>
           </div>
           <p className="mt-5 text-[15px] text-muted">
             <b className="font-bold text-primary-ink">Ta’limni boshlang,</b> yorqin kelajak uchun — ro‘yxatdan o‘tmasdan ham ko‘rishingiz mumkin
