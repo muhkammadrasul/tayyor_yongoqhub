@@ -190,6 +190,13 @@ h1, h2, h3, h4 {
 .prose-yh th { background: var(--surface-2); color: var(--fg); }
 .prose-yh hr { margin: 1.6em 0; border: 0; border-top: 1px solid var(--line); }
 
+/* Tugma va havola ustiga kelganda strelka o'ngga siljiydi (faqat sichqonchali qurilmada) */
+.lucide-arrow-right { transition: translate 0.2s; }
+@media (hover: hover) {
+  a:hover .lucide-arrow-right,
+  button:hover .lucide-arrow-right { translate: 4px 0; }
+}
+
 @keyframes float {
   50% { transform: translateY(-8px); }
 }

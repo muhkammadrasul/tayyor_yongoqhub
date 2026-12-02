@@ -114,8 +114,8 @@ export function FeaturesSection() {
         />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {items.map(([Icon, title, text]) => (
-            <div key={title} className="rounded-2xl border border-line bg-surface p-[26px] transition-colors hover:border-line-strong">
-              <div className={`${iconBox} mb-[18px]`}><Icon className="size-[21px]" /></div>
+            <div key={title} className="group rounded-2xl border border-line bg-surface p-[26px] transition-all duration-200 hover:-translate-y-1 hover:border-line-strong hover:shadow-pop">
+              <div className={`${iconBox} mb-[18px] transition-colors group-hover:bg-primary group-hover:text-on-primary`}><Icon className="size-[21px]" /></div>
               <h3 className="mb-2 text-[17px] font-bold">{title}</h3>
               <p className="text-sm text-fg-2">{text}</p>
             </div>
