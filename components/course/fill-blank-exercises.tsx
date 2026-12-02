@@ -191,7 +191,7 @@ export function FillBlankExercises({ lessonId, sets }: { lessonId: string; sets:
     <section className="mt-8 rounded-2xl border border-line bg-surface p-5 sm:p-7" aria-labelledby="mashqlar-sarlavha">
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <span className="grid size-10 place-items-center rounded-xl bg-primary-soft text-primary-ink"><PenLine className="size-5" /></span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-[200px]">
           <h2 id="mashqlar-sarlavha" className="text-[19px] font-bold">Mashqlar: bo‘sh joyni to‘ldiring</h2>
           <small className="text-[13px] text-muted">
             Qavs ichidagi so‘z yoki fe’lni to‘g‘ri shaklga keltirib, bo‘sh joyga yozing. Hammasini to‘ldirib, pastdagi tugma bilan topshiring.
