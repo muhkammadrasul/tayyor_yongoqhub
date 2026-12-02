@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeft, ArrowRight, ChevronRight, ListTree, VideoOff } from "lucide-react";
+import { AlphabetBoard } from "@/components/course/alphabet-board";
 import { FillBlankExercises } from "@/components/course/fill-blank-exercises";
 import { LessonFiles } from "@/components/course/lesson-files";
 import { MarkWatched } from "@/components/course/mark-watched";
@@ -12,6 +13,9 @@ import { PageShell } from "@/components/page-shell";
 import { flattenLessons, getCourse, getLesson } from "@/lib/course";
 import { btn } from "@/lib/ui";
 import { parseYouTubeId, youTubeEmbedUrl } from "@/lib/youtube";
+
+/** Alifbo darsi: unda harflar talaffuzi bloki ko'rsatiladi */
+const ALPHABET_LESSON_ID = "3d78586b-8500-45ce-afdd-d6ec17b3734a";
 
 type Params = Promise<{ slug: string; lessonId: string }>;
 
@@ -98,6 +102,8 @@ async function LessonContent({ params }: { params: Params }) {
         </div>
 
         <MarkWatched lessonId={lesson.id} />
+
+        {lesson.id === ALPHABET_LESSON_ID && <AlphabetBoard />}
 
         {(lesson.files ?? []).length > 0 && <LessonFiles files={lesson.files} />}
 

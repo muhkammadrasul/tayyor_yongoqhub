@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Lock, Mail, X } from "lucide-react";
 import { GoogleIcon } from "@/components/auth/google-icon";
 import { signInWithGoogle } from "@/lib/auth/client";
@@ -27,10 +27,16 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export const DEFAULT_GATE_MESSAGE = "Mashqlarni yechish va natijangizni saqlash uchun tizimga kiring";
 
+const noSubscribe = () => () => {};
+
 export function useAuth() {
   const ctx = useContext(AuthContext);
+  // Server HTML'ini jonlantirish (hydration) paytida false, undan keyin true
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
   if (!ctx) throw new Error("useAuth faqat <AuthProvider> ichida ishlaydi");
-  return ctx;
+  // Sahifaning kech yuklanadigan qismi sessiya aniqlangandan keyin jonlanishi mumkin. Shunda ham u birinchi
+  // chizishda serverdagi kabi "tekshirilmoqda" holatida bo'lishi shart, aks holda hydration xatosi chiqadi.
+  return hydrated ? ctx : { ...ctx, user: null, profile: null, loading: true };
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
