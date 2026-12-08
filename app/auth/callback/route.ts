@@ -1,5 +1,7 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { safeNext } from "@/lib/auth/paths";
+import { CATALOG_TAG } from "@/lib/catalog";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -20,6 +22,8 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
+      // Yangi hisob shu yo'ldan o'tadi: bosh sahifadagi talabalar soni eski keshdan ko'rsatilmasin
+      revalidateTag(CATALOG_TAG, { expire: 0 });
       // Havola faqat shu saytning ichiga olib boradi (safeNext tekshirgan)
       return NextResponse.redirect(`${origin}${next}`);
     }
