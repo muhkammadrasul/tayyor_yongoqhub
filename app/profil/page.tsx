@@ -142,7 +142,8 @@ async function ProfileContent() {
             {attempts.length === 0 ? (
               <p className="text-[14.5px] text-muted">Hali mashq yechilmagan. Kurslarni oching va birinchi mashqni bajaring.</p>
             ) : (
-              <ul className="grid">
+              // grid-cols-1: uzun dars nomi qatorni kartadan tashqariga cho'zib yubormasin
+              <ul className="grid grid-cols-1">
                 {attempts.map((a) => {
                   const title = Array.isArray(a.lessons) ? a.lessons[0]?.title : a.lessons?.title;
                   return (
@@ -151,7 +152,7 @@ async function ProfileContent() {
                         {a.is_correct ? <CircleCheck className="size-4" /> : <CircleX className="size-4" />}
                       </span>
                       <div className="min-w-0 text-sm">
-                        <span className="block truncate font-medium">{title ?? "Dars"}</span>
+                        <span className="line-clamp-2 break-words font-medium">{title ?? "Dars"}</span>
                         <small className="text-xs text-muted">
                           {a.is_correct ? "To‘g‘ri" : "Xato"} · {new Date(a.created_at).toLocaleDateString("uz-UZ")}
                         </small>
