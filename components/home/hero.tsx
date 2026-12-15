@@ -7,7 +7,7 @@ import { btn } from "@/lib/ui";
 const HERO_PHOTO =
   "https://images.unsplash.com/photo-1513258496099-48168024aec0?auto=format&fit=crop&w=900&q=78";
 
-export function Hero({ studentCount }: { studentCount: number }) {
+export function Hero() {
   return (
     <section className="relative overflow-hidden pb-28 pt-10 md:pt-14 md:pb-32" style={{ background: "var(--hero-bg)" }}>
       {/* Pastdagi egri chiziq */}
@@ -85,25 +85,10 @@ export function Hero({ studentCount }: { studentCount: number }) {
           </div>
 
           <div className="absolute left-0 top-44 z-30 w-[168px] rounded-[18px] border border-line bg-surface p-3.5 text-center shadow-pop sm:top-48 sm:w-[190px] lg:left-[2%] lg:top-52 lg:w-[214px] lg:p-[18px]">
-            {studentCount > 0 ? (
-              <>
-                <div className="mb-3 flex justify-center">
-                  {["bg-[#5b6cff]", "bg-[#16a085]", "bg-[#e8590c]", "bg-[#8e44ad]"].map((bg, i) => (
-                    <span key={bg} className={`${bg} ${i ? "-ml-2.5" : ""} grid size-[38px] place-items-center rounded-full border-[3px] border-surface text-[13px] font-bold text-white`}>
-                      {"ADMJ"[i]}
-                    </span>
-                  ))}
-                  <span className="-ml-2.5 grid size-[38px] place-items-center rounded-full border-[3px] border-surface bg-primary text-[13px] font-bold text-on-primary">+</span>
-                </div>
-                <b className="block text-2xl font-extrabold leading-tight tracking-tight lg:text-[28px]">{studentCount}+</b>
-                <small className="mt-1 block text-sm text-muted">Ro‘yxatdan o‘tgan talabalar</small>
-              </>
-            ) : (
-              <>
-                <b className="block text-3xl font-extrabold leading-tight tracking-tight">100%</b>
-                <small className="mt-1 block text-sm text-muted">Bepul ta’lim</small>
-              </>
-            )}
+            <>
+              <b className="block text-3xl font-extrabold leading-tight tracking-tight">100%</b>
+              <small className="mt-1 block text-sm text-muted">Bepul ta’lim</small>
+            </>
           </div>
 
           <div className="absolute bottom-16 right-0 z-30 hidden animate-[float_6s_ease-in-out_infinite] items-center gap-2.5 rounded-[14px] border border-line bg-surface px-4 py-3 text-sm font-semibold shadow-card md:flex">
