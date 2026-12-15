@@ -7,7 +7,6 @@ import { Eye, EyeOff, ImagePlus, LoaderCircle, Save, Trash2, Upload } from "luci
 import { setCourseStatus, updateCourse } from "@/app/admin-panel/actions";
 import { Flash, useFlash } from "@/components/admin/flash";
 import { Card, Field, StatusBadge, adminInput, adminTextarea } from "@/components/admin/ui";
-import { slugify } from "@/lib/slug";
 import { publicStorageUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/client";
 import { btn } from "@/lib/ui";
@@ -35,7 +34,6 @@ export function CourseEditor({ course, categories }: { course: Course; categorie
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [title, setTitle] = useState(course.title);
-  const [slug, setSlug] = useState(course.slug);
   const [description, setDescription] = useState(course.description ?? "");
   const [categoryId, setCategoryId] = useState(course.category_id ?? "");
   const [level, setLevel] = useState(course.level);
@@ -46,7 +44,8 @@ export function CourseEditor({ course, categories }: { course: Course; categorie
   const payload = (cover: string | null) => ({
     id: course.id,
     title,
-    slug,
+    // Havola (slug) avtomatik: yangi kursda nomdan yasaladi, keyin o'zgarmaydi (eski havolalar buzilmasin)
+    slug: course.slug,
     description: description.trim() || null,
     categoryId: categoryId || null,
     level,
@@ -141,9 +140,6 @@ export function CourseEditor({ course, categories }: { course: Course; categorie
         <div className="grid content-start gap-4">
           <Field label="Kurs nomi">
             <input value={title} onChange={(e) => setTitle(e.target.value)} className={adminInput} maxLength={150} />
-          </Field>
-          <Field label="Havola (slug)" hint={`Sahifa manzili: /kurslar/${slugify(slug) || "..."}`}>
-            <input value={slug} onChange={(e) => setSlug(e.target.value)} className={adminInput} maxLength={80} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Yo‘nalish">
