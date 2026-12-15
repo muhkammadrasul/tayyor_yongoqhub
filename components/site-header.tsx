@@ -9,6 +9,7 @@ import { UserMenu } from "@/components/auth/user-menu";
 import { CategoryIcon } from "@/components/ui/category-icon";
 import { Logo } from "@/components/ui/logo";
 import { SearchDialog } from "@/components/search-dialog";
+import { SoundMenuItem, SoundToggle } from "@/components/sound-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { iconBtn } from "@/lib/ui";
 import type { Category, CourseSummary } from "@/lib/types";
@@ -100,6 +101,7 @@ export function SiteHeader({ categories, courses }: Props) {
           <Link href="/#aloqa" onClick={closeMenu} className={navBtn}>
             Aloqa
           </Link>
+          <SoundMenuItem className={`${navBtn} min-[400px]:hidden`} />
         </nav>
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2 lg:ml-0">
@@ -107,6 +109,7 @@ export function SiteHeader({ categories, courses }: Props) {
           <button type="button" className={`${iconBtn} max-[399px]:hidden`} onClick={() => setSearchOpen(true)} aria-label="Kurslarni qidirish">
             <Search className="size-[18px]" />
           </button>
+          <SoundToggle className="max-[399px]:hidden" />
           <ThemeToggle />
           <UserMenu />
           <button
