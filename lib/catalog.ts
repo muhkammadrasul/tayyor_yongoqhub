@@ -1,11 +1,10 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { createPublicClient } from "@/lib/supabase/public";
 import { publicStorageUrl } from "@/lib/storage";
 import { sampleCatalog } from "./sample-data";
 import type { Catalog, CourseSummary } from "./types";
 
-const empty: Catalog = { categories: [], courses: [], studentCount: 0 };
+const empty: Catalog = { categories: [], courses: [] };
 
 /** Katalog keshining belgisi. Admin kontentni o'zgartirganda shu belgi bilan kesh yangilanadi. */
 export const CATALOG_TAG = "catalog";
@@ -71,17 +70,5 @@ async function loadCatalog(): Promise<Catalog> {
   const used = new Set(courses.map((c) => c.categorySlug));
   const categories = (catsRes.data ?? []).filter((c) => used.has(c.slug));
 
-  // Talabalar soni: faqat umumiy son (shaxsiy ma'lumot emas). Server tomonida o'qiladi.
-  let studentCount = 0;
-  try {
-    const { count } = await createAdminClient()
-      .from("users")
-      .select("id", { count: "exact", head: true })
-      .eq("role", "student");
-    studentCount = count ?? 0;
-  } catch {
-    studentCount = 0;
-  }
-
-  return { categories, courses, studentCount };
+  return { categories, courses };
 }
