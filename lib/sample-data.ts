@@ -8,7 +8,6 @@ import type { Catalog } from "./types";
 const photo = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=640&q=75`;
 
 export const sampleCatalog: Catalog = {
-  studentCount: 248,
   categories: [
     { id: "c1", slug: "dasturlash", title: "Dasturlash", icon: "code-xml" },
     { id: "c2", slug: "algoritmlar", title: "Algoritmlar", icon: "git-branch" },
