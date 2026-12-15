@@ -84,13 +84,6 @@ export function Hero() {
             />
           </div>
 
-          <div className="absolute left-0 top-44 z-30 w-[168px] rounded-[18px] border border-line bg-surface p-3.5 text-center shadow-pop sm:top-48 sm:w-[190px] lg:left-[2%] lg:top-52 lg:w-[214px] lg:p-[18px]">
-            <>
-              <b className="block text-3xl font-extrabold leading-tight tracking-tight">100%</b>
-              <small className="mt-1 block text-sm text-muted">Bepul ta’lim</small>
-            </>
-          </div>
-
           <div className="absolute bottom-16 right-0 z-30 hidden animate-[float_6s_ease-in-out_infinite] items-center gap-2.5 rounded-[14px] border border-line bg-surface px-4 py-3 text-sm font-semibold shadow-card md:flex">
             <span className="grid size-[34px] place-items-center rounded-[10px] bg-success-soft text-success">
               <Terminal className="size-[17px]" />
