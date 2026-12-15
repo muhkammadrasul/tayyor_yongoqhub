@@ -8,13 +8,13 @@ import { SiteHeader } from "@/components/site-header";
 import { getCatalog } from "@/lib/catalog";
 
 export default async function HomePage() {
-  const { categories, courses, studentCount } = await getCatalog();
+  const { categories, courses } = await getCatalog();
 
   return (
     <>
       <SiteHeader categories={categories} courses={courses} />
       <main>
-        <Hero studentCount={studentCount} />
+        <Hero />
         {/* Tanlangan yo'nalish URL (?cat=...) dan o'qiladi, shuning uchun Suspense kerak */}
         <Suspense fallback={<div className="h-[900px]" />}>
           {/* Tartib rasmdagidek: yo'nalishlar -> 2 ta karta -> kurslar */}
