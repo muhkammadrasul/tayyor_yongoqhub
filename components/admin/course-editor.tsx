@@ -3,10 +3,11 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { Eye, EyeOff, ImagePlus, LoaderCircle, Save, Trash2, Upload } from "lucide-react";
+import { Eye, EyeOff, ImagePlus, LoaderCircle, Pencil, Save, Trash2, Upload } from "lucide-react";
 import { setCourseStatus, updateCourse } from "@/app/admin-panel/actions";
 import { Flash, useFlash } from "@/components/admin/flash";
 import { Card, Field, StatusBadge, adminInput, adminTextarea } from "@/components/admin/ui";
+import { slugify } from "@/lib/slug";
 import { publicStorageUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/client";
 import { btn } from "@/lib/ui";
@@ -34,6 +35,8 @@ export function CourseEditor({ course, categories }: { course: Course; categorie
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [title, setTitle] = useState(course.title);
+  const [slug, setSlug] = useState(course.slug);
+  const [showSlug, setShowSlug] = useState(false); // havola katagi odatda yashirin, kerak bo'lsa ochiladi
   const [description, setDescription] = useState(course.description ?? "");
   const [categoryId, setCategoryId] = useState(course.category_id ?? "");
   const [level, setLevel] = useState(course.level);
@@ -44,8 +47,7 @@ export function CourseEditor({ course, categories }: { course: Course; categorie
   const payload = (cover: string | null) => ({
     id: course.id,
     title,
-    // Havola (slug) avtomatik: yangi kursda nomdan yasaladi, keyin o'zgarmaydi (eski havolalar buzilmasin)
-    slug: course.slug,
+    slug,
     description: description.trim() || null,
     categoryId: categoryId || null,
     level,
@@ -141,6 +143,18 @@ export function CourseEditor({ course, categories }: { course: Course; categorie
           <Field label="Kurs nomi">
             <input value={title} onChange={(e) => setTitle(e.target.value)} className={adminInput} maxLength={150} />
           </Field>
+          {showSlug ? (
+            <Field label="Havola (slug)" hint={`Sahifa manzili: /kurslar/${slugify(slug) || "..."}. O‘zgartirsangiz, eski havolalar ishlamay qoladi.`}>
+              <input value={slug} onChange={(e) => setSlug(e.target.value)} className={adminInput} maxLength={80} />
+            </Field>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => setShowSlug((v) => !v)}
+            className="inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-muted transition hover:text-fg"
+          >
+            <Pencil className="size-3.5" /> {showSlug ? "Havolani yashirish" : "Havolani ko‘rsatish / o‘zgartirish"}
+          </button>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Yo‘nalish">
               <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={adminInput}>
