@@ -84,6 +84,28 @@ export function Hero() {
             />
           </div>
 
+          <div className="absolute left-0 top-[40%] z-30 hidden w-[200px] animate-[float_6s_ease-in-out_infinite] flex-col items-center rounded-[18px] border border-line bg-surface px-5 py-4 text-center shadow-card sm:flex lg:-left-6">
+            <div className="flex -space-x-2">
+              {[
+                ["A", "#6b78ff"],
+                ["D", "#22b8a6"],
+                ["M", "#ff6b3d"],
+                ["J", "#9b59b6"],
+                ["+", "#ffc21a"],
+              ].map(([letter, color]) => (
+                <span
+                  key={letter}
+                  className="grid size-8 place-items-center rounded-full border-2 border-surface text-xs font-bold text-white"
+                  style={{ background: color }}
+                >
+                  {letter}
+                </span>
+              ))}
+            </div>
+            <div className="mt-2 text-2xl font-extrabold">978+</div>
+            <small className="text-xs font-medium text-muted">Ro‘yxatdan o‘tgan talabalar</small>
+          </div>
+
           <div className="absolute bottom-16 right-0 z-30 hidden animate-[float_6s_ease-in-out_infinite] items-center gap-2.5 rounded-[14px] border border-line bg-surface px-4 py-3 text-sm font-semibold shadow-card md:flex">
             <span className="grid size-[34px] place-items-center rounded-[10px] bg-success-soft text-success">
               <Terminal className="size-[17px]" />
