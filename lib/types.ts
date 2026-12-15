@@ -20,6 +20,5 @@ export type CourseSummary = {
 export type Catalog = {
   categories: Category[];
   courses: CourseSummary[];
-  /** Ro'yxatdan o'tgan talabalar soni (bosh sahifadagi karta uchun) */
-  studentCount: number;
+
 };
