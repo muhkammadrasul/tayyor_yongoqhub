@@ -90,7 +90,7 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-navy: #0b1b3f;
-  --font-sans: var(--font-outfit);
+  --font-sans: var(--font-inter);
   --font-mono: var(--font-jetbrains);
   --shadow-card: var(--card-shadow);
   --shadow-pop: var(--pop-shadow);
@@ -106,7 +106,7 @@ html {
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: var(--font-outfit), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
