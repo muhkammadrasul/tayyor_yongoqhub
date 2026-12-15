@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { Suspense } from "react";
 import { AuthProvider } from "@/components/auth/auth-provider";
+import { ClickSound } from "@/components/click-sound";
 import { VisitTracker } from "@/components/visit-tracker";
 import "./globals.css";
 
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
       <body className="flex min-h-screen flex-col">
+        <ClickSound />
         <AuthProvider>{children}</AuthProvider>
         <Suspense fallback={null}>
           <VisitTracker />
