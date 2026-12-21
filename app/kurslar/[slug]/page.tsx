@@ -57,14 +57,13 @@ async function CourseContent({ params }: { params: Promise<{ slug: string }> }) 
                   {course.categoryTitle}
                 </Link>
               )}
-              <span className="rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-fg-2">{course.level}</span>
             </div>
 
             <h1 className="mb-3.5 text-[clamp(30px,4.2vw,46px)] font-extrabold leading-[1.1] tracking-[-0.035em]">{course.title}</h1>
             {course.description && <p className="max-w-[640px] whitespace-pre-line text-[17px] leading-relaxed text-fg-2">{course.description}</p>}
 
             <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2.5 text-[15px] font-medium text-fg-2">
-              <span className="inline-flex items-center gap-2"><Layers className="size-[18px] text-primary-ink" /> {course.modules.length} ta modul</span>
+              <span className="inline-flex items-center gap-2"><Layers className="size-[18px] text-primary-ink" /> {course.modules.length} ta daraja</span>
               <span className="inline-flex items-center gap-2"><CirclePlay className="size-[18px] text-primary-ink" /> {lessonCount} ta dars</span>
               <span className="inline-flex items-center gap-2"><Languages className="size-[18px] text-primary-ink" /> O‘zbek tilida</span>
               <span className="inline-flex items-center gap-2"><Gift className="size-[18px] text-primary-ink" /> Bepul</span>
@@ -85,7 +84,7 @@ async function CourseContent({ params }: { params: Promise<{ slug: string }> }) 
             ) : (
               <div className="rounded-2xl border border-dashed border-line-strong px-5 py-12 text-center text-muted">
                 <CircleCheck className="mx-auto mb-3 size-7" />
-                Bu kursga hali modullar qo‘shilmagan.
+                Bu kursga hali darajalar qo‘shilmagan.
               </div>
             )}
           </div>

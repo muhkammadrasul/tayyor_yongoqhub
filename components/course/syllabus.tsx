@@ -6,9 +6,12 @@ import { Check, ChevronDown, Film, Play } from "lucide-react";
 import { useProgress } from "@/components/course/use-progress";
 import type { ModuleLite } from "@/lib/course";
 
+/** Daraja nomidagi qavs ichidagi kod: «Beginner (A1)» → «A1». Kod bo'lmasa, null (tartib raqami ko'rsatiladi). */
+const levelCode = (title: string) => title.match(/\(([A-C][12])\)/i)?.[1].toUpperCase() ?? null;
+
 /**
- * Kurs dasturi: modullar va darslar. Tizimga kirgan talaba uchun ko'rilgan darslar belgilanadi.
- * `current` berilsa, shu dars ajratib ko'rsatiladi va uning moduli ochiq turadi.
+ * Kurs dasturi: darajalar va darslar. Tizimga kirgan talaba uchun ko'rilgan darslar belgilanadi.
+ * `current` berilsa, shu dars ajratib ko'rsatiladi va uning darajasi ochiq turadi.
  */
 export function Syllabus({
   courseSlug,
@@ -49,7 +52,7 @@ export function Syllabus({
               className={`flex w-full items-center gap-3.5 text-left ${compact ? "px-3.5 py-3" : "px-5 py-[18px]"}`}
             >
               <span className={`grid shrink-0 place-items-center rounded-[11px] bg-primary-soft font-extrabold text-primary-ink ${compact ? "size-8 text-[13px]" : "size-[38px] text-sm"}`}>
-                {String(mi + 1).padStart(2, "0")}
+                {levelCode(m.title) ?? String(mi + 1).padStart(2, "0")}
               </span>
               <span className="min-w-0 flex-1">
                 <b className={`block ${compact ? "text-[14.5px]" : "text-base"} font-bold`}>{m.title}</b>
@@ -62,7 +65,7 @@ export function Syllabus({
 
             {isOpen && (
               <ul className="border-t border-line">
-                {m.lessons.length === 0 && <li className="px-5 py-4 text-sm text-muted">Bu modulda hali dars yo‘q.</li>}
+                {m.lessons.length === 0 && <li className="px-5 py-4 text-sm text-muted">Bu darajada hali dars yo‘q.</li>}
                 {m.lessons.map((l) => {
                   const done = progress[l.id]?.done;
                   const active = l.id === current;

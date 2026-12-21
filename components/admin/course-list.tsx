@@ -51,7 +51,7 @@ export function CourseList({ courses, categories }: { courses: Course[]; categor
   }
 
   function remove(c: Course) {
-    if (!window.confirm(`«${c.title}» kursini o‘chirasizmi? Uning barcha modul va darslari ham o‘chadi. Bu amalni ortga qaytarib bo‘lmaydi.`)) return;
+    if (!window.confirm(`«${c.title}» kursini o‘chirasizmi? Uning barcha daraja va darslari ham o‘chadi. Bu amalni ortga qaytarib bo‘lmaydi.`)) return;
     clear();
     start(async () => {
       const r = await deleteCourse(c.id);
@@ -139,7 +139,7 @@ export function CourseList({ courses, categories }: { courses: Course[]; categor
               <div className="min-w-0 flex-1 basis-[180px]">
                 <Link href={`/admin-panel/kurslar/${c.id}`} className="block truncate text-[16px] font-bold hover:text-primary-ink">{c.title}</Link>
                 <small className="text-[13px] text-muted">
-                  {c.category ?? "Yo‘nalishsiz"} · {c.moduleCount} modul · {c.lessonCount} dars
+                  {c.category ?? "Yo‘nalishsiz"} · {c.moduleCount} daraja · {c.lessonCount} dars
                 </small>
               </div>
               <StatusBadge status={c.status} />

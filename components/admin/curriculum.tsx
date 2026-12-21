@@ -52,7 +52,7 @@ export function Curriculum({ courseId, modules }: { courseId: string; modules: M
   }
 
   const addModule = () =>
-    run(() => createModule({ courseId, title: newModule }), "Modul qo‘shildi.", () => setNewModule(""));
+    run(() => createModule({ courseId, title: newModule }), "Daraja qo‘shildi.", () => setNewModule(""));
 
   const addLesson = (moduleId: string) =>
     run(() => createLesson({ moduleId, title: lessonDrafts[moduleId] ?? "" }), "Dars qoralama sifatida qo‘shildi.", () =>
@@ -61,8 +61,8 @@ export function Curriculum({ courseId, modules }: { courseId: string; modules: M
 
   const confirmDeleteModule = (m: Module) => {
     const warn = m.lessons.length ? ` Undagi ${m.lessons.length} ta dars ham o‘chadi.` : "";
-    if (window.confirm(`«${m.title}» modulini o‘chirasizmi?${warn} Bu amalni ortga qaytarib bo‘lmaydi.`)) {
-      run(() => deleteModule(m.id), "Modul o‘chirildi.");
+    if (window.confirm(`«${m.title}» darajasini o‘chirasizmi?${warn} Bu amalni ortga qaytarib bo‘lmaydi.`)) {
+      run(() => deleteModule(m.id), "Daraja o‘chirildi.");
     }
   };
 
@@ -77,14 +77,14 @@ export function Curriculum({ courseId, modules }: { courseId: string; modules: M
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="curriculum-title" className="text-[20px] font-extrabold">Kurs dasturi</h2>
-          <p className="text-sm text-muted">Modul va darslarni ⋮⋮ belgisidan ushlab sudrab tartiblang. Darsni tahrirlash uchun nomini bosing.</p>
+          <p className="text-sm text-muted">Daraja va darslarni ⋮⋮ belgisidan ushlab sudrab tartiblang. Darsni tahrirlash uchun nomini bosing.</p>
         </div>
       </div>
 
       <Flash flash={flash} onClose={clear} />
 
       {modules.length === 0 ? (
-        <Card className="mb-4 text-center text-muted">Hali modul yo‘q. Pastdan birinchi modulni qo‘shing (masalan, «Kirish»).</Card>
+        <Card className="mb-4 text-center text-muted">Hali daraja yo‘q. Pastdan birinchi darajani qo‘shing (masalan, «Beginner (A1)»).</Card>
       ) : (
         <SortableList
           key={modules.map((m) => `${m.id}:${m.title}:${m.status}:${m.lessons.map((l) => l.id).join(",")}`).join("|")}
@@ -99,7 +99,7 @@ export function Curriculum({ courseId, modules }: { courseId: string; modules: M
                   <>
                     <input value={moduleTitle} onChange={(e) => setModuleTitle(e.target.value)} className={`${adminInput} h-9 min-w-0 flex-1`} maxLength={150} aria-label="Modul nomi" autoFocus />
                     <button type="button" className={iconBtn} aria-label="Saqlash" disabled={pending}
-                      onClick={() => run(() => updateModule({ id: m.id, title: moduleTitle }), "Modul nomi saqlandi.", () => setEditingModule(null))}>
+                      onClick={() => run(() => updateModule({ id: m.id, title: moduleTitle }), "Daraja nomi saqlandi.", () => setEditingModule(null))}>
                       <Check className="size-4" />
                     </button>
                     <button type="button" className={iconBtn} aria-label="Bekor qilish" onClick={() => setEditingModule(null)}><X className="size-4" /></button>
@@ -109,17 +109,17 @@ export function Curriculum({ courseId, modules }: { courseId: string; modules: M
                     <b className="min-w-0 flex-1 truncate text-[15.5px]">{m.title}</b>
                     <span className="hidden text-[13px] text-muted sm:inline">{m.lessons.length} dars</span>
                     <StatusBadge status={m.status} />
-                    <button type="button" className={iconBtn} aria-label="Modul nomini o‘zgartirish" title="Nomini o‘zgartirish"
+                    <button type="button" className={iconBtn} aria-label="Daraja nomini o‘zgartirish" title="Nomini o‘zgartirish"
                       onClick={() => { setEditingModule(m.id); setModuleTitle(m.title); }}>
                       <Pencil className="size-4" />
                     </button>
                     <button type="button" className={iconBtn} disabled={pending}
-                      aria-label={m.status === "published" ? "Modulni nashrdan olish" : "Modulni nashr qilish"}
+                      aria-label={m.status === "published" ? "Darajani nashrdan olish" : "Darajani nashr qilish"}
                       title={m.status === "published" ? "Nashrdan olish" : "Nashr qilish"}
                       onClick={() => run(() => setModuleStatus({ id: m.id, status: m.status === "published" ? "draft" : "published" }), m.status === "published" ? "Modul qoralamaga qaytarildi." : "Modul nashr qilindi.")}>
                       {m.status === "published" ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                     </button>
-                    <button type="button" className={`${iconBtn} hover:!bg-danger-soft hover:!text-danger`} aria-label="Modulni o‘chirish" title="O‘chirish" onClick={() => confirmDeleteModule(m)}>
+                    <button type="button" className={`${iconBtn} hover:!bg-danger-soft hover:!text-danger`} aria-label="Darajani o‘chirish" title="O‘chirish" onClick={() => confirmDeleteModule(m)}>
                       <Trash2 className="size-4" />
                     </button>
                   </>
@@ -166,7 +166,7 @@ export function Curriculum({ courseId, modules }: { courseId: string; modules: M
                     className={`${adminInput} h-10`}
                     placeholder="Yangi dars nomi..."
                     maxLength={150}
-                    aria-label={`${m.title} moduliga yangi dars`}
+                    aria-label={`${m.title} darajasiga yangi dars`}
                   />
                   <button type="submit" disabled={pending || (lessonDrafts[m.id] ?? "").trim().length < 2} className={btn("secondary", "md", "shrink-0")}>
                     <Plus className="size-4" /> Dars
@@ -186,9 +186,9 @@ export function Curriculum({ courseId, modules }: { courseId: string; modules: M
           }}
           className="flex flex-wrap gap-2.5"
         >
-          <input value={newModule} onChange={(e) => setNewModule(e.target.value)} className={`${adminInput} min-w-[200px] flex-1`} placeholder="Yangi modul nomi (masalan: 1-modul. Kirish)" maxLength={150} aria-label="Yangi modul nomi" />
+          <input value={newModule} onChange={(e) => setNewModule(e.target.value)} className={`${adminInput} min-w-[200px] flex-1`} placeholder="Yangi daraja nomi (masalan: Beginner (A1))" maxLength={150} aria-label="Yangi daraja nomi" />
           <button type="submit" disabled={pending || newModule.trim().length < 2} className={btn("primary", "md")}>
-            {pending ? <LoaderCircle className="size-4 animate-spin" /> : <FolderPlus className="size-4" />} Modul qo‘shish
+            {pending ? <LoaderCircle className="size-4 animate-spin" /> : <FolderPlus className="size-4" />} Daraja qo‘shish
           </button>
         </form>
       </Card>

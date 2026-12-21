@@ -184,9 +184,11 @@ export function CatalogSections({
                     </Link>
                   </h3>
                   <div className="mt-auto flex items-center gap-3.5 border-t border-line pt-3.5 text-sm font-medium text-muted">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Layers className="size-4 text-primary-ink" /> {c.moduleCount} modul
-                    </span>
+                    {c.moduleCount > 1 && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Layers className="size-4 text-primary-ink" /> {c.moduleCount} daraja
+                      </span>
+                    )}
                     <span className="inline-flex items-center gap-1.5">
                       <CircleCheck className="size-4 text-primary-ink" /> {c.lessonCount} dars
                     </span>

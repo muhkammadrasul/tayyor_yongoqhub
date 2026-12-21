@@ -194,11 +194,11 @@ export async function deleteCourse(id: string): Promise<Result> {
   return ok();
 }
 
-/* ===================== MODULLAR ===================== */
+/* ===================== DARAJALAR (bazada "modules") ===================== */
 
 export async function createModule(input: unknown): Promise<Result> {
   const db = await guard();
-  const p = z.object({ courseId: uuid, title: title("Modul nomi") }).safeParse(input);
+  const p = z.object({ courseId: uuid, title: title("Daraja nomi") }).safeParse(input);
   if (!p.success) return firstIssue(p.error);
   const order_index = await nextOrder(db, "modules", "course_id", p.data.courseId);
   const { data, error } = await db
@@ -213,7 +213,7 @@ export async function createModule(input: unknown): Promise<Result> {
 
 export async function updateModule(input: unknown): Promise<Result> {
   const db = await guard();
-  const p = z.object({ id: uuid, title: title("Modul nomi") }).safeParse(input);
+  const p = z.object({ id: uuid, title: title("Daraja nomi") }).safeParse(input);
   if (!p.success) return firstIssue(p.error);
   const { error } = await db.from("modules").update({ title: p.data.title }).eq("id", p.data.id);
   if (error) return dbError(error);
@@ -313,7 +313,7 @@ export async function deleteLesson(id: string): Promise<Result> {
 
 /* ===================== DARS FAYLLARI (PDF, PowerPoint) ===================== */
 
-/** Dars/modul/kurs o'chirilishidan OLDIN, unga tegishli fayllarning ombordagi manzillarini yig'adi */
+/** Dars/daraja/kurs o'chirilishidan OLDIN, unga tegishli fayllarning ombordagi manzillarini yig'adi */
 async function attachmentPaths(db: Db, by: "id" | "module_id" | "modules.course_id", value: string): Promise<string[]> {
   let q = db.from("lessons").select("lesson_attachments(file_path),modules!inner(course_id)");
   q = q.eq(by, value);

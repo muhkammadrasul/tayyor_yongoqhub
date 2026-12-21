@@ -27,7 +27,7 @@ export default async function AdminHomePage() {
   const steps = [
     { done: categories > 0, text: "Yo‘nalish yarating (masalan, «Dasturlash»)", href: "/admin-panel/yonalishlar" },
     { done: courses > 0, text: "Birinchi kursni yarating", href: "/admin-panel/kurslar" },
-    { done: lessons > 0, text: "Kursga modul va dars qo‘shing", href: "/admin-panel/kurslar" },
+    { done: lessons > 0, text: "Kursga daraja va dars qo‘shing", href: "/admin-panel/kurslar" },
     { done: publishedCourses > 0 && publishedLessons > 0, text: "Kurs va darsni nashr qiling", href: "/admin-panel/kurslar" },
   ];
 

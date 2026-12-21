@@ -23,7 +23,6 @@ type Course = {
   status: "draft" | "published";
 };
 
-const LEVELS = ["Boshlang‘ich", "O‘rta", "Yuqori"];
 const COVER_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 const MAX_COVER = 5 * 1024 * 1024; // 5 MB (bazadagi ombor chegarasi bilan bir xil)
 
@@ -39,7 +38,6 @@ export function CourseEditor({ course, categories }: { course: Course; categorie
   const [showSlug, setShowSlug] = useState(false); // havola katagi odatda yashirin, kerak bo'lsa ochiladi
   const [description, setDescription] = useState(course.description ?? "");
   const [categoryId, setCategoryId] = useState(course.category_id ?? "");
-  const [level, setLevel] = useState(course.level);
   const [coverPath, setCoverPath] = useState<string | null>(course.cover_path);
 
   const coverUrl = publicStorageUrl("course-covers", coverPath);
@@ -50,7 +48,7 @@ export function CourseEditor({ course, categories }: { course: Course; categorie
     slug,
     description: description.trim() || null,
     categoryId: categoryId || null,
-    level,
+    level: course.level, // eski maydon: darajalar endi kurs ichida, bu qiymat o'zgarmaydi
     coverPath: cover,
   });
 
@@ -155,19 +153,12 @@ export function CourseEditor({ course, categories }: { course: Course; categorie
           >
             <Pencil className="size-3.5" /> {showSlug ? "Havolani yashirish" : "Havolani ko‘rsatish / o‘zgartirish"}
           </button>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4">
             <Field label="Yo‘nalish">
               <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={adminInput}>
                 <option value="">Yo‘nalishsiz</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>{c.title}</option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Daraja">
-              <select value={level} onChange={(e) => setLevel(e.target.value)} className={adminInput}>
-                {[...new Set([...LEVELS, level])].map((l) => (
-                  <option key={l}>{l}</option>
                 ))}
               </select>
             </Field>
