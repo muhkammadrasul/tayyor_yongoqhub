@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import { Suspense } from "react";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { ClickSound } from "@/components/click-sound";
+import { HashScroll } from "@/components/hash-scroll";
 import { VisitTracker } from "@/components/visit-tracker";
 import "./globals.css";
 
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AuthProvider>{children}</AuthProvider>
         <Suspense fallback={null}>
           <VisitTracker />
+          <HashScroll />
         </Suspense>
       </body>
     </html>
