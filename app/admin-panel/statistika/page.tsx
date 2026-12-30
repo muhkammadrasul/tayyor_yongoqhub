@@ -10,6 +10,14 @@ export const metadata: Metadata = { title: "Statistika" };
 export const instant = false;
 
 const DAYS = 14;
+const DEVICE_DAYS = 90;
+
+type DeviceRow = { kind: string; label: string; visits: number; unique_visitors: number };
+const DEVICE_GROUPS = [
+  { kind: "device", title: "Qurilma turi" },
+  { kind: "os", title: "Operatsion tizim" },
+  { kind: "browser", title: "Brauzer" },
+];
 
 type Visit = { day: string; visits: number; unique_visitors: number };
 type Popular = { lesson_id: string; lesson_title: string; course_title: string; started: number; completed: number };
@@ -21,13 +29,19 @@ export default async function StatisticsPage() {
   await requireAdmin(); // serverda tekshiriladi; quyidagi RPC funksiyalar bazada yana tekshiradi (is_admin)
   const db = await createClient();
 
-  const [visitsRes, popularRes, errorsRes, studentsRes, doneRes] = await Promise.all([
+  const [visitsRes, popularRes, errorsRes, studentsRes, doneRes, devicesRes] = await Promise.all([
     db.rpc("admin_visits_by_day", { p_days: DAYS }),
     db.rpc("admin_popular_lessons", { p_limit: 10 }),
     db.rpc("admin_exercise_error_rates", { p_limit: 10 }),
     db.from("users").select("id", { count: "exact", head: true }).eq("role", "student"),
     db.from("user_progress").select("id", { count: "exact", head: true }).eq("is_completed", true),
+    db.rpc("admin_device_stats", { p_days: DEVICE_DAYS }), // bazada hali qo'shilmagan bo'lsa, sahifa buzilmaydi
   ]);
+  const devices = (devicesRes.error ? [] : (devicesRes.data ?? [])) as DeviceRow[];
+  const deviceGroups = DEVICE_GROUPS.map((g) => {
+    const rows = devices.filter((d) => d.kind === g.kind).map((d) => ({ ...d, visits: Number(d.visits) }));
+    return { ...g, rows, total: rows.reduce((n, r) => n + r.visits, 0) };
+  });
 
   const failed = [visitsRes, popularRes, errorsRes].some((r) => r.error);
   const visits = (visitsRes.data ?? []) as Visit[];
@@ -79,6 +93,40 @@ export default async function StatisticsPage() {
                 <span className="text-xs font-bold">{v.visits}</span>
                 <div className="w-full rounded-t-md bg-primary" style={{ height: `${Math.max(4, (Number(v.visits) / maxVisits) * 100)}%` }} title={`${v.day}: ${v.visits} tashrif, ${v.unique_visitors} kishi`} />
                 <span className="text-[11px] text-muted">{v.day.slice(5).replace("-", ".")}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
+
+      <Card className="mb-6">
+        <h2 className="mb-1 text-lg font-bold">Qaysi qurilmalardan kirilgan</h2>
+        <p className="mb-5 text-sm text-muted">
+          So‘nggi {DEVICE_DAYS} kun, tashriflar ulushi bo‘yicha. Hisob qurilma statistikasi yoqilgan kundan boshlanadi; IP va shaxsiy ma’lumot saqlanmaydi.
+        </p>
+        {deviceGroups[0].total === 0 ? (
+          <p className="py-6 text-center text-sm text-muted">Hali qurilma ma’lumoti yig‘ilmagan. Yangi tashriflar shu yerda ko‘rinadi.</p>
+        ) : (
+          <div className="grid gap-6 md:grid-cols-3">
+            {deviceGroups.map((g) => (
+              <div key={g.kind} className="min-w-0">
+                <h3 className="mb-3 text-sm font-bold text-muted">{g.title}</h3>
+                <ul className="grid grid-cols-1 gap-3">
+                  {g.rows.map((r) => {
+                    const pct = Math.round((r.visits / g.total) * 100);
+                    return (
+                      <li key={r.label} className="text-sm">
+                        <div className="mb-1 flex items-center justify-between gap-2">
+                          <b className="truncate">{r.label}</b>
+                          <span className="shrink-0 text-xs text-muted"><b className="text-fg">{pct}%</b> · {r.visits}</span>
+                        </div>
+                        <div className="h-2 overflow-hidden rounded-full bg-primary-soft">
+                          <div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(3, pct)}%` }} />
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             ))}
           </div>

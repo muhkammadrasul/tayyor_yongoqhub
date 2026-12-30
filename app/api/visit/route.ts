@@ -1,11 +1,13 @@
 import { createHash } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { detectDevice } from "@/lib/visit-device";
 
 /**
  * Sayt tashrifini qayd etadi (admin statistikasi uchun).
- * Maxfiylik: IP yoki brauzer ma'lumoti SAQLANMAYDI. Faqat kunlik almashadigan, qaytarib bo'lmaydigan hash
- * (bir kunda bir kishini hisoblash uchun) va sahifa manzili yoziladi.
+ * Maxfiylik: IP va to'liq brauzer matni SAQLANMAYDI. Yoziladigani: sahifa manzili, kunlik almashadigan
+ * qaytarib bo'lmaydigan hash (bir kunda bir kishini hisoblash uchun) va umumiy qurilma turi (telefon/kompyuter,
+ * operatsion tizim, brauzer nomi).
  */
 export async function POST(request: NextRequest) {
   let path = "";
@@ -28,7 +30,10 @@ export async function POST(request: NextRequest) {
   const visitorHash = createHash("sha256").update(`${day}|${ip}|${ua}|${salt}`).digest("hex").slice(0, 32);
 
   try {
-    await createAdminClient().from("site_visits").insert({ path, visitor_hash: visitorHash });
+    const db = createAdminClient();
+    const { error } = await db.from("site_visits").insert({ path, visitor_hash: visitorHash, ...detectDevice(ua) });
+    // Qurilma ustunlari bazada hali qo'shilmagan bo'lsa ham tashrif yo'qolmasin
+    if (error) await db.from("site_visits").insert({ path, visitor_hash: visitorHash });
   } catch {
     // Statistika xatosi foydalanuvchiga ta'sir qilmasin
   }
